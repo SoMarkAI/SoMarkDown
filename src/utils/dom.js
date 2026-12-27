@@ -29,6 +29,16 @@ const initDom = () => {
             return originalCreateElement(tagName);
         };
     }
+
+    // SmilesDrawer checks its target with `instanceof SVGSVGElement`, which Node does not have.
+    // This is separate from the document above, because the caller may have set up its own.
+    if (typeof SVGSVGElement === 'undefined') {
+        global.SVGSVGElement = class SVGSVGElement {
+            static [Symbol.hasInstance](value) {
+                return value?.localName === 'svg';
+            }
+        };
+    }
 }
 
 export default initDom

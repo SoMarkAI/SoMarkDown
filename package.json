@@ -40,7 +40,7 @@
     "markdown-it-mark": "^4.0.0",
     "markdown-it-sub": "^2.0.0",
     "markdown-it-sup": "^2.0.0",
-    "smiles-drawer": "^2.0.1"
+    "smiles-drawer": "^2.4.2"
   },
   "devDependencies": {
     "@babel/core": "^7.23.9",
