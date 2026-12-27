@@ -1,4 +1,4 @@
-import SoMarkDown from '../../dist/somarkdown.js';
+import SoMarkDown from '../../dist/somarkdown.node.js';
 import '../example_data.js';
 
 

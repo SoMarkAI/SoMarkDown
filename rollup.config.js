@@ -54,7 +54,7 @@ const browserCompatPlugin = {
 };
 
 export default [
-  // ESM build (Node/bundlers)
+  // ESM build (browser bundlers)
   {
     input: 'src/index.bundle.js',
     onwarn,
@@ -67,6 +67,22 @@ export default [
       resolvePlugin,
       commonjs(),
       postcssExtract,
+      babel({ babelHelpers: 'bundled' })
+    ]
+  },
+  // ESM build (Node), uses linkedom in place of the browser DOM
+  {
+    input: 'src/index.js',
+    external: ['linkedom'],
+    onwarn,
+    output: {
+      file: 'dist/somarkdown.node.js',
+      format: 'es',
+      sourcemap: true
+    },
+    plugins: [
+      resolve({ exportConditions: ['node'], preferBuiltins: true }),
+      commonjs(),
       babel({ babelHelpers: 'bundled' })
     ]
   },
