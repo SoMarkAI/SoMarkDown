@@ -1,7 +1,14 @@
 // Copy from: https://github.com/cmaas/markdown-it-table-of-contents/blob/master/index.mjs
 
 function slugify(text) {
-	return encodeURIComponent(String(text).trim().toLowerCase().replace(/\s+/g, '-'));
+	return encodeURIComponent(
+		String(text)
+			.trim()
+			.toLowerCase()
+			.replace(/\s+/g, '-')
+			// encodeURIComponent throws on half of a surrogate pair, e.g. a cut-off emoji
+			.replace(/[\uD800-\uDFFF]/gu, '\uFFFD')
+	);
 }
 
 function format(content, md) {
@@ -102,6 +109,37 @@ function findExistingIdAttr(token) {
 		}
 	}
 	return null;
+}
+
+// Give every heading an id, so that TOC links have a target to jump to.
+// Repeated headings get a numeric suffix.
+function addHeadingIds(tokens, options) {
+	const headings = tokens
+		.map((token, index) => ({ token, inline: tokens[index + 1] }))
+		.filter(({ token, inline }) => token.type === 'heading_open' && inline?.type === 'inline');
+	// HTML table cells are parsed on their own first, so their headings may already have
+	// a generated id. Generate it again to make it unique in the whole document.
+	const hasOwnId = (token) => findExistingIdAttr(token) && !token.meta?.generatedId;
+	const usedIds = new Set(
+		headings.filter(({ token }) => hasOwnId(token)).map(({ token }) => findExistingIdAttr(token))
+	);
+
+	headings.forEach(({ token, inline }) => {
+		if (hasOwnId(token)) {
+			return;
+		}
+		const slug = options.slugify(options.getTokensText(inline.children, inline), inline);
+		if (!slug) {
+			return;
+		}
+		let id = slug;
+		for (let count = 1; usedIds.has(id); count++) {
+			id = `${slug}-${count}`;
+		}
+		usedIds.add(id);
+		token.attrSet('id', id);
+		token.meta = { ...token.meta, generatedId: true };
+	});
 }
 
 function getMinLevel(headlineItems) {
@@ -236,6 +274,10 @@ const markdownItTableOfContents = function (md, opts) {
 
 	md.block.ruler.before('heading', 'toc', toc, {
 		alt: ['paragraph', 'reference', 'blockquote']
+	});
+
+	md.core.ruler.push('heading_ids', (state) => {
+		addHeadingIds(state.tokens, options);
 	});
 };
 
