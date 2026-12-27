@@ -13,13 +13,22 @@ import {
     htmlTablePlugin
 } from '../plugins/index.js';
 import initDom from '../utils/dom.js';
+import { isObject } from '../utils/helpers.js';
+
+// Setting some options of a plugin keeps the defaults of the others.
+// Other values, such as `smiles: false`, are used as they are.
+const mergeOptions = (defaults, options) => (
+    isObject(options ?? {}) ? { ...defaults, ...options } : options
+);
 
 class SoMarkDown {
     constructor(config = {}) {
         this.config = { 
             ...defaultConfig, 
             ...config,
-            // Ensure lineNumbers config is merged correctly (deep merge for this property)
+            katex: mergeOptions(defaultConfig.katex, config.katex),
+            toc: mergeOptions(defaultConfig.toc, config.toc),
+            smiles: mergeOptions(defaultConfig.smiles, config.smiles),
             lineNumbers: {
                 ...defaultConfig.lineNumbers,
                 ...(config.lineNumbers || {})
