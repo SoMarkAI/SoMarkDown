@@ -42,5 +42,5 @@ $code-tag-bg-light: #ffffff;
 $code-tag-bg-dark: #0d1117;
 
 $img-frame-color: #EF871B;
-$img-frame-label-bg-light: #FFF5EB; /* Solid Very Light Orange */
-$img-frame-label-bg-dark: #3E2C1E; /* Solid Dark Orange-ish for Dark Mode */
+$img-frame-label-bg-light: $pre-bg-light;
+$img-frame-label-bg-dark: $pre-bg-dark;

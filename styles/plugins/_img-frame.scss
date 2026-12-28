@@ -4,54 +4,78 @@
         position: relative;
         width: auto;
         max-width: none;
-        margin: 2em 0 1.5em;
-        padding: 1.75em 0 0;
+        margin: 1em 0;
+        padding: 16px 0; // The space on the sides is set on the content
         box-sizing: border-box;
         text-align: left;
         border: 1px solid var(--img-frame-border-color);
-        border-radius: 10px;
+        border-radius: 6px;
 
-        // Label on the top border, set by `imgDescLabels.frame`
+        // Label set by `imgDescLabels.frame`, looks like the language tag of code blocks
         &[data-label]::before {
             content: attr(data-label);
             position: absolute;
-            top: 0;
-            left: 1.25em;
-            transform: translateY(-50%);
-            padding: 0.2em 0.9em;
-            border-radius: 999px;
+            top: 16px;
+            right: 16px;
+            padding: 4px 10px;
+            border-radius: 6px;
             background-color: var(--img-frame-label-bg);
             color: var(--img-frame-color);
-            font-size: 0.8em;
-            line-height: 1.5;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1;
             white-space: nowrap;
-            z-index: 1; // Above the border
+            pointer-events: none;
+            z-index: 1; // Above the image
         }
 
         > img {
             display: block;
-            margin: 0 auto 1.25em;
+            max-width: calc(100% - 32px);
+            margin: 0 auto;
         }
 
         > figcaption {
-            margin: 0 1.25em 1.25em;
+            margin: 0.75em 16px 0;
+        }
+
+        // One line between the image and all of its results
+        > :not(.img-result) + .img-result {
+            margin-top: 16px;
+            padding-top: 0.75em;
+            border-top: 1px solid var(--img-frame-border-color);
+        }
+    }
+
+    // There is little room in table cells
+    :is(td, th) .img-frame {
+        &[data-label]::before {
+            display: block;
+            position: static;
+            width: fit-content;
+            margin: 0 16px 12px;
+        }
+
+        > img {
+            width: auto;
+            max-height: 200px;
         }
     }
 
     .img-result {
-        border-top: 1px solid var(--img-frame-border-color);
+        margin: 0.75em 16px 0;
 
         > summary {
             display: flex;
             align-items: center;
-            gap: 0.6em;
-            padding: 0.7em 1.25em;
-            font-weight: 600;
-            line-height: 1.5;
+            gap: 0.5em;
+            color: var(--caption-color);
+            font-size: 0.8em;
+            line-height: 1.8;
             list-style: none;
             cursor: pointer;
             user-select: none;
-            transition: color 0.2s ease, background-color 0.2s ease;
+            transition: color 0.2s ease;
 
             &::-webkit-details-marker {
                 display: none;
@@ -61,49 +85,34 @@
             &::after {
                 content: "";
                 flex-shrink: 0;
-                width: 0.4em;
-                height: 0.4em;
+                width: 5px;
+                height: 5px;
                 border: solid currentColor;
-                border-width: 0 1.5px 1.5px 0;
-                opacity: 0.6;
+                border-width: 0 1px 1px 0;
                 transform: rotate(-45deg);
                 transition: transform 0.2s ease;
             }
 
             &:hover {
                 color: var(--img-frame-color);
-                background-color: var(--pre-bg-color);
             }
 
             &:focus-visible {
                 outline: 2px solid var(--img-frame-color);
-                outline-offset: -2px;
+                outline-offset: 2px;
+                border-radius: 2px;
             }
         }
 
         &[open] > summary::after {
-            transform: translateY(-0.1em) rotate(45deg);
-        }
-
-        // Follow the rounded corners of the frame
-        &:last-child,
-        &:last-child:not([open]) > summary {
-            border-radius: 0 0 9px 9px;
+            transform: translateY(-2px) rotate(45deg);
         }
     }
 
     .img-result-content {
-        padding: 0.1em 1.25em 1.1em;
+        font-size: var(--caption-font-size);
         line-height: 1.7;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
-    }
-
-    .img-result[data-img-result="ocr"] > .img-result-content {
-        margin: 0.1em 1.25em 1.25em;
-        padding: 0.7em 1em;
-        border-radius: 6px;
-        background-color: var(--pre-bg-color);
-        font-size: 0.95em;
     }
 }
