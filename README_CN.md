@@ -63,7 +63,7 @@ npm run build
 
 ### 基本用法
 
-> 项目的`example/browser`中提供了一个浏览器示例，在编译后可以直接打开`example/browser/index.html`查看效果。
+> 如果想在浏览器中查看渲染效果，可以使用 [SoMarkDownViewer](https://github.com/SoMarkAI/SoMarkDownViewer)，也可以在线体验：https://somark.ai/smd 。
 
 在代码中的使用示例：
 

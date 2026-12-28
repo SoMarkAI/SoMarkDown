@@ -7,7 +7,6 @@ src/
 
 # Exclude other development files
 test/
-example/
 docs/
 .trae/
 .DS_Store

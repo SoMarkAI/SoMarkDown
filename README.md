@@ -63,7 +63,7 @@ npm run build
 
 ### Basic Usage
 
-> The project includes a browser example in `example/browser`. After compilation, you can directly open `example/browser/index.html` to view the demonstration.
+> To see the rendered result in a browser, use [SoMarkDownViewer](https://github.com/SoMarkAI/SoMarkDownViewer), or try it online at https://somark.ai/smd.
 
 Usage example in code:
 

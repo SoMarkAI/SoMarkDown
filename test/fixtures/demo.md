@@ -1,4 +1,3 @@
-globalThis.md_string = `
 # SoMarkDown Demo
 
 ## Image with description (For AI understaning display)
@@ -22,17 +21,17 @@ globalThis.md_string = `
     <td>
       **📦 Installation**
 
-      \`npm install somarkdown\`
+      `npm install somarkdown`
     </td>
     <td>
       **📐 Display Formula**
 
-      $$ \\int_a^b f(x)\\,dx $$
+      $$ \int_a^b f(x)\,dx $$
     </td>
     <td>
       **🧪 SMILES Aspirin**
 
-      $$\\smiles{CC(=O)OC1=CC=CC=C1C(=O)O}$$
+      $$\smiles{CC(=O)OC1=CC=CC=C1C(=O)O}$$
     </td>
     <td>
       **✨ Features**
@@ -49,15 +48,15 @@ globalThis.md_string = `
     <td>
       **🔢 Inline Formula**
 
-      Supports $ \\KaTeX $ and chemical extensions.
+      Supports $ \KaTeX $ and chemical extensions.
     </td>
     <td>
       **🎨 Code Highlighting**
 
-      \`\`\`javascript
+      ```javascript
       const smd = new SoMarkDown();
       const html = smd.render(markdown)
-      \`\`\`
+      ```
     </td>
     <td>
       **📑 Table of Contents Generation**
@@ -73,7 +72,7 @@ globalThis.md_string = `
     <td>
       **⚡ Build Command**
 
-      \`npm run build\`
+      `npm run build`
     </td>
     <td>
       **📚 Goal**
@@ -99,20 +98,20 @@ globalThis.md_string = `
 ## Math
 $$ E = mc^2 $$
 
-Inline: $e^{i\\pi} + 1 = 0$
+Inline: $e^{i\pi} + 1 = 0$
 
 ## Chemical Structure
-$$ \\smiles{CC(=O)Oc1ccccc1C(=O)O} $$
+$$ \smiles{CC(=O)Oc1ccccc1C(=O)O} $$
 
 SMILES syntax has been integrated into mathematical expressions, allowing them to be easily combined.
 
-$$\\Delta G_{total} = \\underbrace{\\Delta G^{\\ominus}}_{\\text{Standard}} + RT \\ln \\left( \\frac{[\\text{ADP}] \\cdot [P_i]}{[\\smiles{C1=NC(=C2C(=N1)N(C=N2)[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O)O)N}]} \\right) < 0$$
+$$\Delta G_{total} = \underbrace{\Delta G^{\ominus}}_{\text{Standard}} + RT \ln \left( \frac{[\text{ADP}] \cdot [P_i]}{[\smiles{C1=NC(=C2C(=N1)N(C=N2)[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O)O)N}]} \right) < 0$$
 
 ## Chemistry (mhchem)
-$$ \\ce{CO2 + C -> 2 CO} $$
+$$ \ce{CO2 + C -> 2 CO} $$
 
 ## Code
-Inline \`code\`
+Inline `code`
 
 Indented code
 
@@ -124,22 +123,22 @@ Indented code
 
 Block code "fences"
 
-\`\`\`
+```
 Sample text here...
-\`\`\`
+```
 
 Syntax highlighting
 
-\`\`\` js
+``` js
 var foo = function (bar) {
   return bar++;
 };
 
 console.log(foo(5));
-\`\`\`
+```
 
 ## Table of Contents
-Use \`[[toc]]\`, but for the convenience of demonstration, it is not directly written here. You can modify and try it yourself
+Use `[[toc]]`, but for the convenience of demonstration, it is not directly written here. You can modify and try it yourself
 
 ## Blockquotes
 
@@ -153,7 +152,7 @@ Use \`[[toc]]\`, but for the convenience of demonstration, it is not directly wr
 
 Unordered
 
-+ Create a list by starting a line with \`+\`, \`-\`, or \`*\`
++ Create a list by starting a line with `+`, `-`, or `*`
 + Sub-lists are made by indenting 2 spaces:
   - Marker character change forces new list start:
     * Ac tristique libero volutpat at
@@ -169,7 +168,7 @@ Ordered
 
 
 1. You can use sequential numbers...
-1. ...or keep all the numbers as \`1.\`
+1. ...or keep all the numbers as `1.`
 
 Start numbering with offset:
 
@@ -217,4 +216,3 @@ __This is bold text__
 _This is italic text_
 
 ~~Strikethrough~~
-`.trim()

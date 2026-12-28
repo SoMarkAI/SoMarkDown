@@ -25,14 +25,14 @@ test('Node bundle renders Markdown and math in HTML tables', () => {
 });
 
 test('Node bundle gives the same result as the source', async () => {
-    await import(new URL('example/example_data.js', root));
+    const markdown = await readFile(new URL('test/fixtures/demo.md', root), 'utf8');
 
     // SmilesDrawer gives every drawing a random id
     const withoutRandomIds = html => html.replace(/\w{5}(?=-(?:(?:atom|bond)-\d|text-mask))/g, 'id');
 
     assert.equal(
-        withoutRandomIds(somarkdown.render(globalThis.md_string)),
-        withoutRandomIds(new SoMarkDownSource().render(globalThis.md_string))
+        withoutRandomIds(somarkdown.render(markdown)),
+        withoutRandomIds(new SoMarkDownSource().render(markdown))
     );
 });
 
