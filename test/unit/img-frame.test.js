@@ -99,4 +99,72 @@ describe('Image Frame Plugin', () => {
             '<p><img src="img.png" alt="alt" title="title"></p>\n'
         );
     });
+
+    describe('<img> tags', () => {
+        const lines = { lineNumbers: { enable: true } };
+
+        test.each([
+            ['alone', image => image],
+            ['with a caption above', image => `: Figure 1\n\n${image}`],
+            ['with a caption below', image => `${image}\n\n: Figure 1`],
+            ['in a blockquote', image => `> ${image}`],
+            ['in a loose list', image => `- ${image}\n\n- Text`],
+            ['in a tight list', image => `- ${image}\n- Text`],
+            ['in an HTML table', image => `<table><tr><td>\n\n${image}\n\n</td></tr></table>`]
+        ])('are shown like Markdown images %s', (_, wrap) => {
+            const html = render(wrap('<img src="img.png" alt="A cat" title="Hello">'), lines);
+
+            expect(html).toBe(render(wrap('![A cat](img.png "Hello")'), lines));
+        });
+
+        test('keep their other attributes', () => {
+            const html = render('<img data-bbox="[10, 20, 300, 400]" src="a.png?x=1&amp;y=2" alt="A cat" title="Hello" width=200 hidden />');
+
+            expect(html).toContain(
+                '<img data-bbox="[10, 20, 300, 400]" src="a.png?x=1&amp;y=2" alt="A cat" width="200" hidden="">'
+            );
+            expect(html).toContain(result('ocr', '图内文字识别', 'Hello'));
+        });
+
+        test('show only the results they have', () => {
+            const html = render('<img src="img.png" title="Hello">');
+
+            expect(html).toContain(result('ocr', '图内文字识别', 'Hello'));
+            expect(html).not.toContain('data-img-result="understanding"');
+        });
+
+        test('show the results as plain text', () => {
+            const html = render('<img src="img.png" alt="$a < b$ and \\[1\\] **x**" title=\'&lt;b&gt; "hi" &amp;amp; $$x$$\'>');
+
+            expect(html).toContain('<div class="img-result-content">$a &lt; b$ and \\[1\\] **x**</div>');
+            expect(html).toContain('<div class="img-result-content">&lt;b&gt; &quot;hi&quot; &amp;amp; $$x$$</div>');
+            expect(html).not.toContain('katex');
+        });
+
+        test('can span several lines', () => {
+            const html = render('Text\n\n<img\n  src="img.png"\n  alt="A cat"\n  title="Line 1\nLine 2&#10;&#10;Line 3"\n>\n\nMore', lines);
+
+            expect(html).toContain('<div class="img-frame line" data-label="图片解析" data-line="2">');
+            expect(html).toContain(result('ocr', '图内文字识别', 'Line 1\nLine 2\n\nLine 3'));
+            expect(html).toContain('data-line="9" class="line">More</p>');
+        });
+
+        test.each([
+            ['without results', '<img src="img.png" alt="" data-bbox="1,2,3,4">'],
+            ['followed by text', '<img src="img.png" alt="A cat">\nText'],
+            ['inside other HTML', '<div>\n<img src="img.png" alt="A cat">\n</div>']
+        ])('are not changed %s', (_, html) => {
+            expect(render(html)).toBe(html);
+        });
+
+        test('are not changed when disabled', () => {
+            const html = '<img src="img.png" alt="A cat" title="Hello">';
+
+            expect(render(html, { imgDescEnabled: false })).toBe(html);
+        });
+
+        test('are not read when HTML is disabled', () => {
+            expect(render('<img src="img.png" alt="A cat">', { html: false })).not.toContain('<img');
+        });
+    });
 });

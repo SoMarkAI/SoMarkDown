@@ -1,5 +1,8 @@
 // Shows the analysis results of an image in a frame below it. The results are
 // stored in the image itself: ![understanding](url "text recognized in the image")
+// or <img src="url" alt="understanding" title="text recognized in the image">
+
+import htmlImgPlugin from './html-img.js';
 
 const RESULT_TYPES = ['understanding', 'ocr'];
 
@@ -16,11 +19,14 @@ const imgFramePlugin = (md, options = {}) => {
 
     if (!enabled) return;
 
+    md.use(htmlImgPlugin);
+
     const labels = options.labels || {};
     const { escapeHtml, unescapeAll } = md.utils;
 
     const getResults = (image) => ({
-        understanding: unescapeAll(image.content || '').trim(),
+        // The content is the source text in Markdown, and already decoded in HTML
+        understanding: (image.meta?.html ? image.content : unescapeAll(image.content || '')).trim(),
         ocr: (image.attrGet('title') || '').trim()
     });
 

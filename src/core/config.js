@@ -20,7 +20,8 @@ export default {
     typographer: true,
 
     // Whether to display the analysis results of images in a frame:
-    // ![understanding](url "text recognized in the image")
+    // ![understanding](url "text recognized in the image") or
+    // <img src="url" alt="understanding" title="text recognized in the image">
     imgDescEnabled: true,
 
     // Labels used in the frame

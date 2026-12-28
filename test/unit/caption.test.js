@@ -140,7 +140,7 @@ describe('Caption Plugin', () => {
 <img src="img.png" alt="alt">
             `;
             const html = somarkdown.render(md);
-            expect(html).toMatch(/<figure>\s*<img src="img.png" alt="alt">\s*<figcaption>HTML Img Caption<\/figcaption>\s*<\/figure>/);
+            expect(html).toMatch(/<figure[^>]*>\s*<img src="img.png" alt="alt">\s*<figcaption>HTML Img Caption<\/figcaption>[\s\S]*<\/figure>/);
             expect(html).not.toContain('<p>: HTML Img Caption</p>');
         });
 
@@ -151,7 +151,7 @@ describe('Caption Plugin', () => {
 : HTML Img Caption
             `;
             const html = somarkdown.render(md);
-            expect(html).toMatch(/<figure>\s*<img src="img.png" alt="alt">\s*<figcaption>HTML Img Caption<\/figcaption>\s*<\/figure>/);
+            expect(html).toMatch(/<figure[^>]*>\s*<img src="img.png" alt="alt">\s*<figcaption>HTML Img Caption<\/figcaption>[\s\S]*<\/figure>/);
         });
 
         test('should allow formatting in HTML img caption', () => {
