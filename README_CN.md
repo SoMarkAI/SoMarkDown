@@ -106,7 +106,14 @@ const config = {
   typographer: true, // 启用一些语言中立的替换 + 引号美化
   
   // 核心功能配置
-  imgDescEnabled: true, // 是否显示图片描述
+  // 是否在图片下方显示图片描述和图内识别出的文字：
+  // ![图片描述](图片地址 "识别出的文字") 或 <img src="图片地址" alt="图片描述" title="识别出的文字">
+  imgDescEnabled: true,
+  imgDescLabels: {   // 这些内容的标题
+    frame: '图片解析',
+    understanding: '图片理解',
+    ocr: '图内文字识别'
+  },
   lineNumbers: {
     enable: true,    // 启用源码行号注入（用于双向同步）
     nested: true     // 是否为嵌套块（如列表项、引用）注入行号

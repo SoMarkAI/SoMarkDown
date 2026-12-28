@@ -106,7 +106,14 @@ const config = {
   typographer: true, // Enable language-neutral replacements + quotes beautification
   
   // Core functionality configuration
-  imgDescEnabled: true, // Whether to display image descriptions
+  // Whether to display the description of an image and the text recognized in it below the image:
+  // ![description](url "recognized text") or <img src="url" alt="description" title="recognized text">
+  imgDescEnabled: true,
+  imgDescLabels: {   // Labels of these results, in Chinese by default
+    frame: 'Image Analysis',
+    understanding: 'Image Understanding',
+    ocr: 'Image OCR'
+  },
   lineNumbers: {
     enable: true,    // Enable source code line number injection (for bidirectional synchronization)
     nested: true     // Whether to inject line numbers for nested blocks (list items, quotes, etc.)
