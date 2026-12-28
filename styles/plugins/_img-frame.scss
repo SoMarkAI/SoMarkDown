@@ -1,75 +1,109 @@
 .somarkdown-container {
-    p.img-frame, figure.img-frame {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        
-        // Frame Constraints
-        min-width: 80%;
-        max-width: 100%;
-        width: fit-content;
-        margin: 2.5em auto;
-        padding: 1.5em;
-        
-        // Appearance
-        border: 1px solid var(--img-frame-border-color); /* Thinner border, neutral color */
-        border-radius: 6px; /* Rounded corners */
+    .img-frame {
+        display: block;
         position: relative;
+        width: auto;
+        max-width: none;
+        margin: 2em 0 1.5em;
+        padding: 1.75em 0 0;
         box-sizing: border-box;
-        
-        // Text Color
-        color: var(--img-frame-color);
+        text-align: left;
+        border: 1px solid var(--img-frame-border-color);
+        border-radius: 10px;
 
-        // Label "图片理解"
-        &::before {
-            content: "图片理解";
+        // Label on the top border, set by `imgDescLabels.frame`
+        &[data-label]::before {
+            content: attr(data-label);
             position: absolute;
-            top: -0.9em; 
-            left: 2em;
-            
+            top: 0;
+            left: 1.25em;
+            transform: translateY(-50%);
+            padding: 0.2em 0.9em;
+            border-radius: 999px;
             background-color: var(--img-frame-label-bg);
             color: var(--img-frame-color);
-            padding: 0.2em 0.8em;
-            border-radius: 4px;
-            
-            font-size: 0.9em;
-            font-weight: normal; /* Removed bold */
-            line-height: 1.4;
+            font-size: 0.8em;
+            line-height: 1.5;
             white-space: nowrap;
-            z-index: 1; /* Ensure it's above border */
+            z-index: 1; // Above the border
         }
 
-        // Content (Alt Text)
-        &::after {
-            content: attr(data-alt);
+        > img {
             display: block;
-            width: 100%;
-            margin-bottom: 1em;
-            
-            // Layout
-            order: 1;
-            
-            // Text styling
-            text-align: left;
-            font-size: 1em;
-            line-height: 1.6;
-            white-space: pre-wrap;
+            margin: 0 auto 1.25em;
         }
 
-        // Image
-        img {
-            order: 2;
-            margin: 0;
+        > figcaption {
+            margin: 0 1.25em 1.25em;
         }
-        
-        // Handling figcaption if it exists (for figure.img-frame)
-        // Usually we want to hide original caption if it's redundant, or display it?
-        // User didn't specify. Assuming we just let it be, but it might mess up flex order.
-        // figcaption is usually at the bottom.
-        figcaption {
-            order: 3;
-            width: 100%;
-            margin-top: 0.5em;
+    }
+
+    .img-result {
+        border-top: 1px solid var(--img-frame-border-color);
+
+        > summary {
+            display: flex;
+            align-items: center;
+            gap: 0.6em;
+            padding: 0.7em 1.25em;
+            font-weight: 600;
+            line-height: 1.5;
+            list-style: none;
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.2s ease, background-color 0.2s ease;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+
+            // Arrow: points down when open, right when closed
+            &::after {
+                content: "";
+                flex-shrink: 0;
+                width: 0.4em;
+                height: 0.4em;
+                border: solid currentColor;
+                border-width: 0 1.5px 1.5px 0;
+                opacity: 0.6;
+                transform: rotate(-45deg);
+                transition: transform 0.2s ease;
+            }
+
+            &:hover {
+                color: var(--img-frame-color);
+                background-color: var(--pre-bg-color);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--img-frame-color);
+                outline-offset: -2px;
+            }
         }
+
+        &[open] > summary::after {
+            transform: translateY(-0.1em) rotate(45deg);
+        }
+
+        // Follow the rounded corners of the frame
+        &:last-child,
+        &:last-child:not([open]) > summary {
+            border-radius: 0 0 9px 9px;
+        }
+    }
+
+    .img-result-content {
+        padding: 0.1em 1.25em 1.1em;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .img-result[data-img-result="ocr"] > .img-result-content {
+        margin: 0.1em 1.25em 1.25em;
+        padding: 0.7em 1em;
+        border-radius: 6px;
+        background-color: var(--pre-bg-color);
+        font-size: 0.95em;
     }
 }

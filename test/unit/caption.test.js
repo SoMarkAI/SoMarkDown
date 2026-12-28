@@ -104,7 +104,7 @@ describe('Caption Plugin', () => {
             // Expected: <figure><img src="img.png" alt="alt"><figcaption>Figure Caption</figcaption></figure>
             // Note: markdown-it renders <img ...> as self-closing or not depending on strict mode/xhtml.
             // Usually <img ...>
-            expect(html).toMatch(/<figure[^>]*>\s*<img src="img.png" alt="alt">\s*<figcaption>Figure Caption<\/figcaption>\s*<\/figure>/);
+            expect(html).toMatch(/<figure[^>]*>\s*<img src="img.png" alt="alt">\s*<figcaption>Figure Caption<\/figcaption>[\s\S]*<\/figure>/);
             expect(html).not.toContain('<p>: Figure Caption</p>');
         });
 
@@ -115,7 +115,7 @@ describe('Caption Plugin', () => {
 : Figure Caption
             `;
             const html = somarkdown.render(md);
-            expect(html).toMatch(/<figure[^>]*>\s*<img src="img.png" alt="alt">\s*<figcaption>Figure Caption<\/figcaption>\s*<\/figure>/);
+            expect(html).toMatch(/<figure[^>]*>\s*<img src="img.png" alt="alt">\s*<figcaption>Figure Caption<\/figcaption>[\s\S]*<\/figure>/);
         });
 
         test('should prioritize top caption for figure', () => {

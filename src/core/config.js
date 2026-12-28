@@ -19,8 +19,16 @@ export default {
     // For the full list of replacements, see https://github.com/markdown-it/markdown-it/blob/master/lib/rules_core/replacements.mjs
     typographer: true,
 
-    // Whether to display image descriptions
+    // Whether to display the analysis results of images in a frame:
+    // ![understanding](url "text recognized in the image")
     imgDescEnabled: true,
+
+    // Labels used in the frame
+    imgDescLabels: {
+        frame: '图片解析',
+        understanding: '图片理解',
+        ocr: '图内文字识别'
+    },
     
     // Plugin specific configs
     katex: {

@@ -1,3 +1,14 @@
+// Shows the analysis results of an image in a frame below it. The results are
+// stored in the image itself: ![understanding](url "text recognized in the image")
+
+const RESULT_TYPES = ['understanding', 'ocr'];
+
+const findClose = (tokens, start, type) => {
+    for (let i = start; i < tokens.length; i++) {
+        if (tokens[i].type === type) return i;
+    }
+    return -1;
+};
 
 const imgFramePlugin = (md, options = {}) => {
     // Default to enabled if not specified or explicitly true
@@ -5,53 +16,68 @@ const imgFramePlugin = (md, options = {}) => {
 
     if (!enabled) return;
 
+    const labels = options.labels || {};
+    const { escapeHtml, unescapeAll } = md.utils;
+
+    const getResults = (image) => ({
+        understanding: unescapeAll(image.content || '').trim(),
+        ocr: (image.attrGet('title') || '').trim()
+    });
+
+    // <details> can be opened and closed without any script
+    md.renderer.rules.img_results = (tokens, idx) => {
+        const results = tokens[idx].meta;
+
+        return RESULT_TYPES.filter(type => results[type]).map(type => (
+            `<details class="img-result" data-img-result="${type}" open>` +
+            `<summary>${escapeHtml(labels[type] || '')}</summary>` +
+            `<div class="img-result-content">${escapeHtml(results[type])}</div>` +
+            '</details>\n'
+        )).join('');
+    };
+
     md.core.ruler.push('img_frame', (state) => {
         const tokens = state.tokens;
-        
+
         for (let i = 0; i < tokens.length; i++) {
-            const token = tokens[i];
-            
-            // Case 1: Standard Paragraph with Image
-            if (token.type === 'paragraph_open') {
-                if (i + 2 < tokens.length) {
-                    const inlineToken = tokens[i + 1];
-                    const closeToken = tokens[i + 2];
-                    
-                    if (inlineToken.type === 'inline' && closeToken.type === 'paragraph_close') {
-                        const children = inlineToken.children || [];
-                        const imageTokens = children.filter(t => t.type === 'image');
-                        
-                        if (imageTokens.length === 1 && children.length === 1) {
-                            const imgToken = imageTokens[0];
-                            const alt = imgToken.content || '';
-                            
-                            token.attrJoin('class', 'img-frame');
-                            token.attrSet('data-alt', alt);
-                        }
-                    }
-                }
+            const open = tokens[i];
+            const isParagraph = open.type === 'paragraph_open';
+
+            // Figures are created by captionPlugin. Paragraphs in tight lists are not rendered.
+            if ((!isParagraph && open.type !== 'figure_open') || open.hidden) continue;
+
+            const inline = tokens[i + 1];
+            if (!inline || inline.type !== 'inline') continue;
+
+            const children = inline.children || [];
+            const image = children[0];
+            if (children.length !== 1 || image.type !== 'image') continue;
+
+            const results = getResults(image);
+            if (!results.understanding && !results.ocr) continue;
+
+            const closeIndex = findClose(tokens, i + 2, isParagraph ? 'paragraph_close' : 'figure_close');
+            if (closeIndex === -1) continue;
+
+            // Cells of HTML tables are parsed on their own first, so their images are already done
+            if (tokens[closeIndex - 1].type === 'img_results') continue;
+
+            // <details> is not allowed inside <p>
+            if (isParagraph) {
+                open.tag = 'div';
+                tokens[closeIndex].tag = 'div';
             }
-            // Case 2: Figure with Image (created by captionPlugin)
-            else if (token.type === 'figure_open') {
-                // Look ahead for the inline token containing the image
-                // Structure: figure_open -> inline (image) -> ...
-                if (i + 1 < tokens.length) {
-                    const nextToken = tokens[i + 1];
-                    if (nextToken.type === 'inline') {
-                         const children = nextToken.children || [];
-                         const imageTokens = children.filter(t => t.type === 'image');
-                         
-                         // Note: captionPlugin preserves the inline token with image
-                         if (imageTokens.length === 1) {
-                             const imgToken = imageTokens[0];
-                             const alt = imgToken.content || '';
-                             
-                             token.attrJoin('class', 'img-frame');
-                             token.attrSet('data-alt', alt);
-                         }
-                    }
-                }
-            }
+
+            open.attrJoin('class', 'img-frame');
+            if (labels.frame) open.attrSet('data-label', labels.frame);
+
+            // The recognized text is shown in the frame, so it is not needed as a tooltip
+            image.attrs = image.attrs.filter(([name]) => name !== 'title');
+
+            const resultsToken = new state.Token('img_results', '', 0);
+            resultsToken.block = true;
+            resultsToken.meta = results;
+            tokens.splice(closeIndex, 0, resultsToken);
         }
     });
 };

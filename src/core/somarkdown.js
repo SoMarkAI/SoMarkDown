@@ -26,6 +26,7 @@ class SoMarkDown {
         this.config = { 
             ...defaultConfig, 
             ...config,
+            imgDescLabels: mergeOptions(defaultConfig.imgDescLabels, config.imgDescLabels),
             katex: mergeOptions(defaultConfig.katex, config.katex),
             toc: mergeOptions(defaultConfig.toc, config.toc),
             smiles: mergeOptions(defaultConfig.smiles, config.smiles),
@@ -58,8 +59,11 @@ class SoMarkDown {
         // 4. Caption
         this.md.use(captionPlugin);
 
-        // 5. Image Frame (Image Understanding)
-        this.md.use(imgFramePlugin, { enable: this.config.imgDescEnabled });
+        // 5. Image Frame (Image Understanding and OCR)
+        this.md.use(imgFramePlugin, {
+            enable: this.config.imgDescEnabled,
+            labels: this.config.imgDescLabels
+        });
 
         // 6. Sup/Sub
         this.md.use(markdownItSup);
