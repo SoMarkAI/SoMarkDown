@@ -315,6 +315,80 @@ describe('SMILES', () => {
             spy.mockRestore();
         });
 
+        describe('layout', () => {
+            const PX_PER_EM = 16 * 1.21; // KaTeX draws formulas at 1.21 times the size of the text
+            const px = value => Number.parseFloat(value) * PX_PER_EM;
+            const render = source => parse(new SoMarkDown().render(source));
+            const moleculeIn = root => root.querySelector('svg mask').closest('svg').parentNode;
+            // The strut is as tall as KaTeX thinks the formula is
+            const heightOf = root => px(root.querySelector('.katex-html .strut').style.height);
+
+            const heteroAtomsIn = root => [...root.querySelectorAll('svg text')]
+                .map(el => el.textContent.match(/O|N|Cl/)?.[0])
+                .filter(Boolean);
+
+            const drawing = parse(smiles('CC(=O)Oc1ccccc1C(=O)O')).querySelector('svg');
+            const width = Number(drawing.getAttribute('width'));
+            const height = Number(drawing.getAttribute('height'));
+            const molecule = '\\smiles{CC(=O)Oc1ccccc1C(=O)O}';
+
+            test.each([
+                ['on its own', molecule],
+                ['in the numerator', `\\frac{${molecule}}{2}`],
+                ['in the denominator', `\\frac{2}{${molecule}}`],
+                ['in a nested fraction', `\\frac{1}{1 + \\frac{${molecule}}{2}}`],
+                ['in a subscript', `k_{${molecule}}`],
+                ['in a square root', `\\sqrt{${molecule}}`],
+                ['in a matrix', `\\begin{matrix} ${molecule} \\\\ c \\end{matrix}`],
+                ['above a brace', `\\underbrace{${molecule}}_{a}`]
+            ])('leaves enough height %s', (name, latex) => {
+                const root = render(`$$${latex}$$`);
+
+                expect(root.querySelectorAll('svg mask')).toHaveLength(1);
+                expect(heightOf(root)).toBeGreaterThanOrEqual(height - 0.1);
+            });
+
+            test('leaves height for molecules on both sides of a fraction', () => {
+                expect(heightOf(render(`$$\\frac{${molecule}}{${molecule}}$$`))).toBeGreaterThan(2 * height);
+            });
+
+            test('keeps the size in px outside of fractions and the like', () => {
+                const { style } = moleculeIn(render(`$$a + ${molecule}$$`));
+
+                expect(style.width).toBe(`${width}px`);
+                expect(style.height).toBe(`${height}px`);
+            });
+
+            test.each([
+                ['a fraction', `\\frac{${molecule}}{2}`, 1],
+                ['a subscript, where the font is smaller', `k_{${molecule}}`, 0.7]
+            ])('follows the font size in %s', (name, latex, fontScale) => {
+                const wrapper = moleculeIn(render(`$$${latex}$$`));
+
+                [wrapper, wrapper.querySelector('svg')].forEach(({ style }) => {
+                    expect(style.width).toMatch(/em$/);
+                    expect(px(style.width) * fontScale).toBeCloseTo(width, 1);
+                    expect(px(style.height) * fontScale).toBeCloseTo(height, 1);
+                });
+                expect(wrapper.style.verticalAlign).toMatch(/^-[\d.]+em$/);
+            });
+
+            test('puts each molecule in its own place', () => {
+                // KaTeX writes the denominator first
+                const root = render('$$\\frac{\\smiles{CCN}}{\\smiles{CCO}} + \\smiles{CCCl}$$');
+                const labels = heteroAtomsIn(root);
+
+                expect(labels).toEqual(['O', 'N', 'Cl']);
+            });
+
+            test('does not carry molecules over to the next formula', () => {
+                const root = render('$\\smiles{CCO}$ and $x$ and $\\smiles{CCN}$');
+                const labels = heteroAtomsIn(root);
+
+                expect(labels).toEqual(['O', 'N']);
+            });
+        });
+
         test('uses the smiles options', () => {
             const html = new SoMarkDown({ smiles: { disableColors: true } }).render('$\\smiles{CCO}$');
 

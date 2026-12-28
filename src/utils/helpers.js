@@ -10,12 +10,3 @@ export const encodeBase64 = (str) => {
             return String.fromCharCode('0x' + p1);
         }));
 };
-
-export const decodeBase64 = (str) => {
-    if (typeof Buffer !== 'undefined') {
-        return Buffer.from(str, 'base64').toString();
-    }
-    return decodeURIComponent(atob(str).split('').map(function (c) {
-        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-    }).join(''));
-};

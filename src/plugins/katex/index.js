@@ -2,7 +2,7 @@
 
 import localKatex from 'katex';
 import 'katex/dist/contrib/mhchem.mjs';
-import Smiles, { createSmilesMacro, postProcessSmilesHtml } from '../smiles/index.js';
+import Smiles, { createSmilesMacro, insertSmilesDrawings } from '../smiles/index.js';
 
 /**
  * Test if potential opening or closing delimiter
@@ -452,11 +452,12 @@ export default function (md, options) {
         ...katexOptions
     } = options || {};
     const katex = katexOverride ?? localKatex;
+    const smiles = smilesOptions === false ? null : new Smiles(smilesOptions || {});
+    const smilesDrawings = []; // Molecules in the formula being rendered
     const macros = {
-        "\\smiles": createSmilesMacro(),
+        "\\smiles": createSmilesMacro(smiles, smilesDrawings),
         ...(userMacros || {})
     };
-    const smiles = smilesOptions === false ? null : new Smiles(smilesOptions || {});
 
     // #region Parsing
     md.inline.ruler.after('escape', 'math_inline', inlineMath);
@@ -492,11 +493,16 @@ export default function (md, options) {
     // #endregion
 
     // #region Rendering
+    const renderLatex = (latex, displayMode) => {
+        smilesDrawings.length = 0;
+        const rendered = katex.renderToString(latex, { ...katexOptions, macros, displayMode });
+        return insertSmilesDrawings(rendered, smilesDrawings);
+    };
+
     const katexInline = (latex) => {
         const displayMode = /\\begin\{(align|equation|gather|cd|alignat)\}/ig.test(latex);
         try {
-            const rendered = katex.renderToString(latex, { ...katexOptions, macros, displayMode });
-            return smiles ? postProcessSmilesHtml(rendered, smiles) : rendered;
+            return renderLatex(latex, displayMode);
         } catch (error) {
             if (options?.throwOnError) {
                 console.log(error);
@@ -516,9 +522,8 @@ export default function (md, options) {
     const katexBlockRenderer = (token) => {
         const latex = token.content;
         try {
-            const rendered = katex.renderToString(latex, { ...katexOptions, macros, displayMode: true });
-            const finalRendered = smiles ? postProcessSmilesHtml(rendered, smiles) : rendered;
-            
+            const finalRendered = renderLatex(latex, true);
+
             // Inject attributes
             token.attrJoin('class', 'katex-block');
             return `<p${md.renderer.renderAttrs(token)}>${finalRendered}</p>`;
