@@ -29,6 +29,7 @@ SoMarkDown 的创立目标是为了给专业用户提供一个强大而灵活的
 - **📐 数学公式**: 集成 [KaTeX](https://katex.org/) 支持 LaTeX 数学公式，包含 `mhchem` 化学方程式扩展。HTML 表格单元格保留 `$...$` 和 `$$...$$` 中的 LaTeX 原文（包括 `<`、`>`、`&`），并保留内嵌 HTML；行内公式也支持放在 `<span>`、`<strong>` 等标签内部。
 - **🧪 化学结构**: 集成 [SmilesDrawer](https://github.com/reymond-group/smilesDrawer) 渲染 SMILES 字符串。并创新支持 Latex 和 SMILES 的语法合并，极大扩展了化学结构式的表达能力。
 - **🎨 代码高亮**: 通过 [highlight.js](https://highlightjs.org/) 自动检测并高亮代码块。
+- **📊 Mermaid 图表**: 支持流程图、时序图等 [Mermaid](https://mermaid.js.org/) 图表，可以写在 `<mermaid>` 标签或 `mermaid` 代码块中。Mermaid 不打包在内，SoMarkDown 仍保持轻量。
 - **📑 目录生成**: 自动生成目录 (TOC)。
 - **🖼️ 图片理解**: 对于图片支持图片理解的展示。
 - **🏷️ Caption**: 支持图和表的 Caption 的表达。
@@ -131,6 +132,11 @@ const config = {
     disableColors: false,  // 是否禁用 SMILES 渲染中的颜色
     width: 300,
     height: 200
+  },
+  mermaid: {
+    instance: mermaid,  // Mermaid 13 或更高版本，见下方「Mermaid 图表」
+    theme: { light: 'default', dark: 'dark' },  // 亮色和暗色模式下的 Mermaid 主题
+    config: {}          // 其他 Mermaid 配置，原样传入
   }
 };
 
@@ -138,6 +144,44 @@ const somarkdown = new SoMarkDown(config);
 ```
 
 完整的config配置请参考 `src/core/config.js`
+
+### Mermaid 图表
+
+图表有两种写法，渲染结果相同：
+
+````markdown
+<mermaid>
+graph LR
+  A[Markdown] --> B[HTML]
+</mermaid>
+
+```mermaid
+graph LR
+  A[Markdown] --> B[HTML]
+```
+````
+
+SoMarkDown 不包含 Mermaid。请安装 13 或更高版本，传入配置，并使用 `renderAsync()` 渲染：
+
+```bash
+npm install mermaid
+```
+
+```javascript
+import mermaid from 'mermaid';
+import SoMarkDown from 'somarkdown';
+
+const somarkdown = new SoMarkDown({
+  mermaid: { instance: mermaid }
+});
+
+const html = await somarkdown.renderAsync(markdown);
+```
+
+- `theme` 设置亮色和暗色模式下的 [Mermaid 主题](https://mermaid.js.org/config/theming.html)。每张图会按两种主题各画一次，由容器上的主题 class 决定显示哪一张。如果两种模式使用同一个主题，可以只写一个名称，例如 `theme: 'neutral'`。
+- `config` 可以传入其他任意 [Mermaid 配置](https://mermaid.js.org/config/configuration.html)，例如 `{ flowchart: { curve: 'basis' } }`。
+- 不传 `instance` 时，图表显示为源码。
+- 如果只想展示图表的源码，请给代码块使用其他语言标识，例如 `text`。
 
 ## 主题
 
@@ -155,6 +199,10 @@ SoMarkDown 自带内置主题，可以通过`somarkdown.css`引入，并在容�
 ### `render(src: string): string`
 
 将 Markdown 源码渲染为 HTML 字符串。
+
+### `renderAsync(src: string): Promise<string>`
+
+与 `render()` 相同，但会先加载文档中的图表所需的 Mermaid 资源。文档包含 Mermaid 图表时请使用此方法：资源加载完成之前，`render()` 会将图表显示为源码。
 
 ## 许可证
 
