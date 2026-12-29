@@ -126,6 +126,7 @@ const mdLineNumberPlugin = (md) => {
                     token.type === 'code_block' ||
                     token.type === 'hr' ||
                     token.type === 'math_block' ||
+                    token.type === 'mermaid' ||
                     token.type === 'toc_open') {
                     
                     token.attrSet('data-line', String(token.map[0]));

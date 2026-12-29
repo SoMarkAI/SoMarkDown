@@ -54,6 +54,13 @@ export default {
         height: 150
     },
 
+    // Plugin Mermaid configuration
+    mermaid: {
+        instance: null,  // Mermaid 13 or later. Without it, diagrams are shown as source code
+        theme: { light: 'default', dark: 'dark' },  // Mermaid themes, or the name of one theme for both
+        config: {}  // Other Mermaid options, see https://mermaid.js.org/config/configuration.html
+    },
+
     // Plugin Line Numbers configuration
     lineNumbers: {
         enable: false,  // Whether to enable line numbers

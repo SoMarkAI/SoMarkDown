@@ -59,6 +59,8 @@ const captionPlugin = (md) => {
             return false;
         };
 
+        const isDiagram = (i) => tokens[i]?.type === 'mermaid';
+
         // Pass 1: Scan for Targets and Bindings
         for (let i = 0; i < tokens.length; i++) {
             let targetType = null;
@@ -89,6 +91,9 @@ const captionPlugin = (md) => {
             } else if (isHtmlFigure(i)) {
                 targetType = 'html_figure';
                 targetEnd = i + 2;
+            } else if (isDiagram(i)) {
+                targetType = 'diagram';
+                targetEnd = i;
             }
 
             if (targetType && targetEnd !== -1) {
@@ -194,7 +199,7 @@ const captionPlugin = (md) => {
                     figOpen.map = tokens[i].map;
                     result.push(figOpen);
                     
-                    if (binding.targetType === 'html_img_block') {
+                    if (binding.targetType === 'html_img_block' || binding.targetType === 'diagram') {
                         result.push(tokens[i]);
                     } else {
                         result.push(tokens[i+1]);

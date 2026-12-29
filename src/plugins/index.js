@@ -4,6 +4,7 @@ import tocPlugin from './toc/index.js';
 import codeHighlightPlugin from './code-highlight/index.js';
 import captionPlugin from './caption/index.js';
 import imgFramePlugin from './img-frame/index.js';
+import mermaidPlugin, { createDiagramDrawer } from './mermaid/index.js';
 import lineNumbersPlugin from './line-numbers/index.js';
 import htmlTablePlugin from './html-table/index.js';
 
@@ -15,6 +16,8 @@ export {
     codeHighlightPlugin,
     captionPlugin,
     imgFramePlugin,
+    mermaidPlugin,
+    createDiagramDrawer,
     lineNumbersPlugin,
     htmlTablePlugin
 };

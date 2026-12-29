@@ -1,0 +1,46 @@
+.somarkdown-container {
+    .mermaid-diagram {
+        margin: 1em 0;
+
+        > div {
+            max-width: 100%;
+            margin: 0 auto; // The width of the drawing is set on the element
+        }
+
+        svg {
+            display: block;
+            height: auto;
+        }
+    }
+
+    figure > .mermaid-diagram {
+        margin: 0;
+    }
+
+    // The source of a diagram with a caption, the caption itself is centered
+    figure pre {
+        min-width: 16em; // Leaves room for the language label
+        text-align: left;
+    }
+
+    .mermaid-dark {
+        display: none;
+    }
+
+    .mermaid-error-message {
+        margin-bottom: 0.5em;
+        color: var(--diagram-error-color);
+        font-size: var(--caption-font-size);
+    }
+}
+
+// Switching the theme of the container does not need another render
+.theme-dark {
+    .mermaid-light {
+        display: none;
+    }
+
+    .mermaid-dark {
+        display: block;
+    }
+}

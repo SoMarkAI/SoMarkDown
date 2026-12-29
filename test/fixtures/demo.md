@@ -137,6 +137,28 @@ var foo = function (bar) {
 console.log(foo(5));
 ```
 
+## Diagrams (Mermaid)
+: **Figure 2:** A flowchart in a `<mermaid>` tag.
+
+<mermaid>
+graph LR
+  A[Document] --> B{Format}
+  B -->|PDF| C[Parse]
+  B -->|Image| D[Recognize]
+  C --> E[SoMarkDown]
+  D --> E
+</mermaid>
+
+A code block with the language `mermaid` is shown the same way.
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant S as SoMarkDown
+  U->>S: Markdown
+  S-->>U: HTML
+```
+
 ## Table of Contents
 Use `[[toc]]`, but for the convenience of demonstration, it is not directly written here. You can modify and try it yourself
 

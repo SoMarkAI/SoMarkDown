@@ -9,6 +9,8 @@ import {
     codeHighlightPlugin,
     captionPlugin,
     imgFramePlugin,
+    mermaidPlugin,
+    createDiagramDrawer,
     lineNumbersPlugin,
     htmlTablePlugin
 } from '../plugins/index.js';
@@ -30,6 +32,7 @@ class SoMarkDown {
             katex: mergeOptions(defaultConfig.katex, config.katex),
             toc: mergeOptions(defaultConfig.toc, config.toc),
             smiles: mergeOptions(defaultConfig.smiles, config.smiles),
+            mermaid: mergeOptions(defaultConfig.mermaid, config.mermaid),
             lineNumbers: {
                 ...defaultConfig.lineNumbers,
                 ...(config.lineNumbers || {})
@@ -56,39 +59,57 @@ class SoMarkDown {
         // 3. TOC
         this.md.use(tocPlugin, this.config.toc);
 
-        // 4. Caption
+        // 4. Mermaid (before Caption, which can add a caption to diagrams)
+        this.diagramDrawer = createDiagramDrawer(this.config.mermaid);
+        this.md.use(mermaidPlugin, this.diagramDrawer);
+
+        // 5. Caption
         this.md.use(captionPlugin);
 
-        // 5. Image Frame (Image Understanding and OCR)
+        // 6. Image Frame (Image Understanding and OCR)
         this.md.use(imgFramePlugin, {
             enable: this.config.imgDescEnabled,
             labels: this.config.imgDescLabels
         });
 
-        // 6. Sup/Sub
+        // 7. Sup/Sub
         this.md.use(markdownItSup);
         this.md.use(markdownItSub);
         this.md.use(markdownItMark);
 
-        // 7. Line Numbers
+        // 8. Line Numbers
         this.md.use(lineNumbersPlugin);
 
-        // 8. HTML Table (Custom Block Parsing)
+        // 9. HTML Table (Custom Block Parsing)
         this.md.use(htmlTablePlugin);
 
-        // 5. Smiles handled inside the KaTeX plugin
+        // Smiles handled inside the KaTeX plugin
     }
 
-    render(src) {
+    createEnv() {
         // Pass config to env for the lineNumbersPlugin
-        const env = { 
+        return { 
             lineNumbers: this.config.lineNumbers.enable,
             lineNumbersOptions: {
                 nested: this.config.lineNumbers.nested
             }
         };
+    }
 
-        return this.md.render(src, env);
+    render(src) {
+        return this.md.render(src, this.createEnv());
+    }
+
+    // Same as render(), but first loads the parts of Mermaid that the diagrams in the document need
+    renderAsync(src) {
+        return new Promise((resolve) => {
+            const env = this.createEnv();
+            const tokens = this.md.parse(src, env);
+
+            resolve(this.diagramDrawer.prepare(tokens).then(() => (
+                this.md.renderer.render(tokens, this.md.options, env)
+            )));
+        });
     }
 }
 
