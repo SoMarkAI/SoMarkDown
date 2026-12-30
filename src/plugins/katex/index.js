@@ -159,7 +159,7 @@ function blockMath(state, start, end, silent) {
     const endIndexes = [...firstLine.matchAll(/\$\$/g)];
     if (endIndexes.length === 1 && endIndexes[0].index > 0) {
         textAfter = firstLine.slice(endIndexes[0].index + 2);
-        firstLine = firstLine.slice(0, endIndexes[0].index);
+        firstLine = firstLine.slice(0, endIndexes[0].index).trimStart();
         found = true;
     } else if (endIndexes.length > 1) {
         return false;
