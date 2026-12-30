@@ -1,10 +1,9 @@
 // Draws Mermaid diagrams, written as <mermaid>...</mermaid> or as a code block with the language
 // `mermaid`. Mermaid is not part of this package, it has to be passed in as `mermaid.instance`.
 
-import { pushBlocks } from '../../utils/markdown.js';
+import { createElementReader, pushBlocks } from '../../utils/markdown.js';
 
-const OPEN_TAG = /^<mermaid(?:\s(?:[^>"']|"[^"]*"|'[^']*')*)?>/i;
-const CLOSE_TAG = /<\/mermaid\s*>/i;
+const readMermaid = createElementReader('mermaid');
 
 const ENTITIES = { '&lt;': '<', '&gt;': '>', '&amp;': '&' };
 
@@ -72,39 +71,17 @@ const mermaidPlugin = (md, drawer) => {
     const { escapeHtml } = md.utils;
 
     md.block.ruler.before('html_block', 'mermaid', (state, startLine, endLine, silent) => {
-        const indent = state.sCount[startLine];
-        if (indent - state.blkIndent >= 4) return false;
-
-        const start = state.bMarks[startLine] + state.tShift[startLine];
-        const openTag = state.src.slice(start, state.eMarks[startLine]).match(OPEN_TAG);
-        if (!openTag) return false;
+        const element = readMermaid(state, startLine, endLine);
+        if (!element) return false;
         if (silent) return true;
 
-        const lines = [state.src.slice(start + openTag[0].length, state.eMarks[startLine])];
-        let closeTag = lines[0].match(CLOSE_TAG);
-        let nextLine = startLine + 1;
-        while (!closeTag && nextLine < endLine) {
-            // A line with less indentation ends the list item that the diagram is in
-            if (!state.isEmpty(nextLine) && state.sCount[nextLine] < state.blkIndent) break;
-
-            const line = state.getLines(nextLine, nextLine + 1, indent, false);
-            closeTag = line.match(CLOSE_TAG);
-            lines.push(line);
-            nextLine++;
-        }
-
-        let textAfter = '';
-        if (closeTag) {
-            const lastLine = lines.pop();
-            lines.push(lastLine.slice(0, closeTag.index));
-            textAfter = lastLine.slice(closeTag.index + closeTag[0].length).trim();
-        }
+        const { content, nextLine, isClosed, textAfter } = element;
 
         // Without a closing tag the document is still being written, so the source is shown as code
-        const token = closeTag ? state.push('mermaid', '', 0) : state.push('fence', 'code', 0);
+        const token = isClosed ? state.push('mermaid', '', 0) : state.push('fence', 'code', 0);
         token.block = true;
-        token.info = closeTag ? '' : 'mermaid';
-        token.content = `${lines.join('\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd()}\n`;
+        token.info = isClosed ? '' : 'mermaid';
+        token.content = `${content.replace(/^(?:[ \t]*\n)+/, '').trimEnd()}\n`;
         token.map = [startLine, nextLine];
 
         if (textAfter) pushBlocks(state, textAfter, nextLine - 1);
