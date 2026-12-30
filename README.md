@@ -18,6 +18,25 @@ SoMarkDown is a Markdown superset built upon [markdown-it](https://github.com/ma
 
 SoMarkDown was established with the dual objective of delivering a powerful and flexible Markdown rendering solution for professional users while providing LLMs with a concise, unambiguous, and easily parsable Markdown standard. SoMarkDown also serves as the target protocol for parsing results in the [SoMark](https://somark.ai/) document intelligence parsing product.
 
+## News
+
+### 🎉 2026-12-31: SoMarkDown 2.0.0 is released
+
+Real pages are more than clean text. People write on them, cross things out, tick boxes and put stamps on them. SoMarkDown 2.0 writes all of this as plain text, and shows scanned documents, exams and forms the way they look on the page.
+
+![A lab report with handwriting, corrections, checkboxes and a stamp, next to its source](docs/assets/v2-overview.png)
+
+- **✍️ Handwriting**: `<hw>` shows text and formulas in handwriting, and `<unclear></unclear>` marks what nobody can read.
+- **☑️ Forms and exams**: checkboxes `[ ]` and `[x]` anywhere in a text, blanks to fill in `_____`, and question numbers that stay as they were written.
+- **🔖 Stamps and footnotes**: `<stamp>` and `<footnote>`, also inside tables.
+- **🔢 Equation numbers**: `$$E = mc^2$$(1)`, with an optional dotted line.
+- **〰️ Underlines with any number of lines**: every nested `<u>` adds one.
+- **🖼️ Image placeholders**: `<img>` without an address marks the place of a picture.
+
+![The new syntax and what it looks like](docs/assets/v2-syntax.png)
+
+Read the [release notes](https://github.com/SoMarkAI/SoMarkDown/releases/tag/v2.0.0) for all changes. They also list what to check when you upgrade from 1.x. [SoMarkDownViewer](https://github.com/SoMarkAI/SoMarkDownViewer) and [gradio_somarkdown 1.0.0](https://github.com/SoMarkAI/gradio_somarkdown/releases/tag/v1.0.0) support the new syntax as well.
+
 **🧬 Key Features:**
 - **Markdown Superset**: Based on the CommonMark specification and compatible with standard Markdown, with a few rules adjusted for Chinese text and for content recognized from documents.
 - **Paragraph Mapping**: Automatic injection of line number attributes, enabling essential functionalities like synchronized scrolling and mapping navigation similar to VSCode's Markdown implementation.
