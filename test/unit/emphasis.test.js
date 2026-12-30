@@ -21,6 +21,21 @@ describe('Emphasis next to Chinese punctuation', () => {
     });
 });
 
+describe('Superscript and subscript', () => {
+    test('can be written with marks or tags', () => {
+        const html = '<p>x<sup>2</sup> H<sub>2</sub>O</p>';
+
+        expect(render('x^2^ H~2~O')).toBe(html);
+        expect(render('x<sup>2</sup> H<sub>2</sub>O')).toBe(html);
+    });
+
+    test('tags can contain spaces and other syntax', () => {
+        expect(render('x<sup>a **b**</sup>')).toBe('<p>x<sup>a <strong>b</strong></sup></p>');
+        expect(render('<sub>a</sub> b')).toBe('<p><sub>a</sub> b</p>');
+        expect(render('<table><tr><td>x<sup>2</sup></td></tr></table>')).toContain('<p>x<sup>2</sup></p>');
+    });
+});
+
 describe('Typographic replacements', () => {
     const text = '选项(C) ...... "a" 5\'-AUG--GCC-3\' +-1 (((....)))';
 

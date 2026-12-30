@@ -248,6 +248,8 @@ _This is italic text_
 
 ==Highlighted text==
 
+Superscript x^2^ or x<sup>2</sup>, subscript H~2~O or H<sub>2</sub>O
+
 ## Handwriting and corrections
 
 Text that was written by hand is shown in handwriting: Name <u><hw>Li Ming 李明</hw></u>, score <hw>$\frac{95}{100}$</hw>
@@ -278,6 +280,7 @@ Contract Seal</stamp>
 
 <table>
 <tr><td>Approved</td><td>[x] Yes [ ] No</td></tr>
+<tr><td>Comments</td><td>-</td></tr>
 <tr><td>Signature</td><td><hw>Li Ming</hw></td></tr>
 <tr><td>Seal</td><td><stamp>Example Company<br>Contract Seal</stamp></td></tr>
 </table>
