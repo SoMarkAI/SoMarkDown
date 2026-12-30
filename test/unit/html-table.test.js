@@ -191,4 +191,31 @@ describe('HTML table content', () => {
 
         expect(html).toMatch(/<\/table>\n<p>end<\/p>\n$/);
     });
+
+    test.each([
+        '-', '- ', ' -  ', '\n  -\n', '-&nbsp;', '- &nbsp;', '\u3000-\u3000', '+', '*', '1.', '2)'
+    ])('shows %j in a cell as it was written, not as an empty list', (content) => {
+        const element = cell(content);
+
+        expect(element.querySelector('ul, ol')).toBeNull();
+        expect(element.textContent.trim()).toBe(content.replace(/&nbsp;/g, '').trim());
+    });
+
+    test('shows single marks on several lines of a cell', () => {
+        expect(cell('- <br>- ').innerHTML.trim()).toBe('<p>- <br>-</p>');
+        expect(cell('-\n-').innerHTML.trim()).toBe('<p>-\n-</p>');
+        expect(cell('甲\n-').innerHTML.trim()).toBe('<p>甲\n-</p>');
+        expect(cell('甲\n=').innerHTML.trim()).toBe('<p>甲\n=</p>');
+    });
+
+    test('keeps lists and headings in cells', () => {
+        expect(cell('- 甲\n- 乙').querySelectorAll('li')).toHaveLength(2);
+        expect(cell('- 甲\n-').querySelectorAll('li')).toHaveLength(2);
+        expect(cell('甲\n---').querySelector('h2').textContent).toBe('甲');
+    });
+
+    test('keeps empty lists outside of cells', () => {
+        expect(render('-')).toBe('<ul>\n<li></li>\n</ul>\n');
+        expect(render('<table><tr><td>-</td></tr></table>\n\n-')).toContain('<li></li>');
+    });
 });

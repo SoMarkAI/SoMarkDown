@@ -18,7 +18,8 @@ import {
     listNumbersPlugin,
     annotationPlugin,
     checkboxPlugin,
-    chemmdPlugin
+    chemmdPlugin,
+    cellMarksPlugin
 } from '../plugins/index.js';
 import initDom from '../utils/dom.js';
 import { isObject } from '../utils/helpers.js';
@@ -101,10 +102,13 @@ class SoMarkDown {
         // 13. Source of chemical structures
         this.md.use(chemmdPlugin);
 
-        // 14. Line Numbers
+        // 14. Table cells that contain only a mark, such as `-`
+        this.md.use(cellMarksPlugin);
+
+        // 15. Line Numbers
         this.md.use(lineNumbersPlugin);
 
-        // 15. HTML Table (Custom Block Parsing)
+        // 16. HTML Table (Custom Block Parsing)
         this.md.use(htmlTablePlugin);
 
         // Smiles handled inside the KaTeX plugin

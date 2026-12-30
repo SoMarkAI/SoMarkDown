@@ -12,6 +12,7 @@ import listNumbersPlugin from './list-numbers/index.js';
 import annotationPlugin from './annotation/index.js';
 import checkboxPlugin from './checkbox/index.js';
 import chemmdPlugin from './chemmd/index.js';
+import cellMarksPlugin from './cell-marks/index.js';
 
 export {
     smilesPlugin,
@@ -29,5 +30,6 @@ export {
     listNumbersPlugin,
     annotationPlugin,
     checkboxPlugin,
-    chemmdPlugin
+    chemmdPlugin,
+    cellMarksPlugin
 };
