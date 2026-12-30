@@ -100,6 +100,12 @@ $$ E = mc^2 $$
 
 Inline: $e^{i\pi} + 1 = 0$
 
+The number of an equation is written after it, with or without a dotted line in between.
+
+$$ \int_a^b f(x)\,dx = F(b) - F(a) $$(1)
+
+$$ \sum_{k=1}^{n} k = \frac{n(n+1)}{2} $$......(2)
+
 ## Chemical Structure
 $$ \smiles{CC(=O)Oc1ccccc1C(=O)O} $$
 
@@ -197,6 +203,12 @@ Start numbering with offset:
 57. foo
 1. bar
 
+Numbers are shown the way they were written, even when some are left out:
+
+1) First question
+2) Second question
+5) Fifth question
+
 # h1 Heading
 ## h2 Heading
 ### h3 Heading
@@ -214,18 +226,11 @@ ___
 ***
 
 
-## Typographic replacements
+## Blanks to fill in
 
-Enable typographer option to see result.
+Five underscores are a blank: the capital of France is _____, and the largest city of Japan is _____.
 
-(c) (C) (r) (R) (tm) (TM) (p) (P) +-
-
-test.. test... test..... test?..... test!....
-
-!!!!!! ???? ,,  -- ---
-
-"Smartypants, double quotes" and 'single quotes'
-
+<table><tr><td>Name</td><td>\_____</td><td>Date</td><td>\_____</td></tr></table>
 
 ## Emphasis
 
