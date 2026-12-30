@@ -5,3 +5,9 @@
     overflow-y: hidden;
     text-align: center;
 }
+
+// Between the words of a paragraph
+span.katex-block {
+    display: block;
+    margin: 1em 0;
+}

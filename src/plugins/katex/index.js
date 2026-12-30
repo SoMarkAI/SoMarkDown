@@ -337,7 +337,7 @@ function inlineMathBlock(state, silent) {
     }
 
     if (!silent) {
-        token = state.push('math_block', 'math', 0);
+        token = state.push('math_inline_block', 'math', 0);
         token.block = true;
         token.markup = "$$";
         token.content = state.src.slice(start, match);
@@ -536,7 +536,7 @@ export default function (md, options) {
         `<span>${md.renderInline(number)}</span></span>`
     );
 
-    const katexBlockRenderer = (token) => {
+    const katexBlockRenderer = (token, tag = 'p') => {
         const latex = token.content;
         const equationNumber = token.meta?.equationNumber;
 
@@ -556,9 +556,10 @@ export default function (md, options) {
 
         if (equationNumber) {
             token.attrJoin('class', 'numbered-equation');
-            finalRendered = `<span class="equation-body">${finalRendered}</span>${renderEquationNumber(equationNumber)}`;
+            finalRendered = `<span class="${['equation-body', token.meta.formulaClass].filter(Boolean).join(' ')}">` +
+                `${finalRendered}</span>${renderEquationNumber(equationNumber)}`;
         }
-        return `<p${md.renderer.renderAttrs(token)}>${finalRendered}</p>`;
+        return `<${tag}${md.renderer.renderAttrs(token)}>${finalRendered}</${tag}>`;
     }
 
     const blockRenderer = (tokens, idx) => {
@@ -566,8 +567,11 @@ export default function (md, options) {
     }
 
     md.renderer.rules.math_inline = inlineRenderer;
-    md.renderer.rules.math_inline_block = blockRenderer;
-    md.renderer.rules.math_inline_bare_block = blockRenderer;
+    // These are inside a paragraph, which cannot contain another one
+    const blockInParagraphRenderer = (tokens, idx) => katexBlockRenderer(tokens[idx], 'span') + '\n';
+
+    md.renderer.rules.math_inline_block = blockInParagraphRenderer;
+    md.renderer.rules.math_inline_bare_block = blockInParagraphRenderer;
     md.renderer.rules.math_block = blockRenderer;
 
     if (enableFencedBlocks) {

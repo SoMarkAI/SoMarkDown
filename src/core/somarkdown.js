@@ -15,7 +15,8 @@ import {
     lineNumbersPlugin,
     htmlTablePlugin,
     fillBlankPlugin,
-    listNumbersPlugin
+    listNumbersPlugin,
+    annotationPlugin
 } from '../plugins/index.js';
 import initDom from '../utils/dom.js';
 import { isObject } from '../utils/helpers.js';
@@ -89,10 +90,13 @@ class SoMarkDown {
         // 10. Numbers of ordered lists
         this.md.use(listNumbersPlugin);
 
-        // 11. Line Numbers
+        // 11. Handwriting, unclear text, stamps and footnotes
+        this.md.use(annotationPlugin);
+
+        // 12. Line Numbers
         this.md.use(lineNumbersPlugin);
 
-        // 12. HTML Table (Custom Block Parsing)
+        // 13. HTML Table (Custom Block Parsing)
         this.md.use(htmlTablePlugin);
 
         // Smiles handled inside the KaTeX plugin

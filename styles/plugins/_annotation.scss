@@ -1,0 +1,98 @@
+.somarkdown-container {
+    // The font has to be loaded by the page, see `--handwriting-font`
+    .handwriting {
+        color: var(--handwriting-color);
+        font-family: var(--handwriting-font);
+        font-size: 1.1em;
+        line-height: 1lh; // The line height of the text around it
+
+        .handwriting {
+            font-size: 1em;
+        }
+
+        &.katex-block, &.equation-body {
+            font-size: inherit;
+        }
+    }
+
+    .unclear {
+        padding: 0.05em 0.45em;
+        border: 1px dashed var(--line-mark-color);
+        border-radius: 0.35em;
+        background: repeating-linear-gradient(-45deg, var(--placeholder-stripe-color) 0 3px, transparent 3px 7px);
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+
+        &:empty::before {
+            content: "?";
+            color: var(--line-mark-color);
+            font-family: system-ui, sans-serif;
+            font-size: 0.85em;
+            font-weight: 700;
+        }
+    }
+
+    .stamp {
+        display: inline-block;
+        max-width: 100%;
+        margin: 0 0.3em;
+        padding: 0.35em 0.9em;
+        box-sizing: border-box;
+        border: 0.25em double var(--stamp-color);
+        border-radius: 0.4em;
+        color: var(--stamp-color);
+        font-family: "Songti SC", SimSun, STSong, "Noto Serif CJK SC", serif;
+        font-weight: 700;
+        line-height: 1.5;
+        text-align: center;
+        vertical-align: middle;
+
+        > p {
+            margin: 0;
+        }
+    }
+
+    div.stamp {
+        display: block;
+        width: fit-content;
+        margin: 1.2em 0.6em;
+        transform: rotate(-3deg);
+    }
+
+    // There is little room in table cells
+    :is(td, th) .stamp {
+        margin: 0.2em 0;
+        font-size: 0.9em;
+        transform: none;
+    }
+
+    .footnote {
+        color: var(--caption-color);
+        font-size: 0.85em;
+    }
+
+    div.footnote {
+        margin: 0.4em 0;
+
+        > :first-child {
+            margin-top: 0;
+        }
+
+        > :last-child {
+            margin-bottom: 0;
+        }
+
+        // One short line above all footnotes of a page
+        &::before {
+            content: "";
+            display: block;
+            width: min(10em, 30%);
+            margin: 1.8em 0 0.6em;
+            border-top: 1px solid var(--caption-color);
+        }
+    }
+
+    div.footnote + div.footnote::before {
+        content: none;
+    }
+}
