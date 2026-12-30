@@ -32,6 +32,14 @@
     --img-frame-border-color: #{$table-border-color-light};
     --img-frame-label-bg: #{$img-frame-label-bg-light};
     --diagram-error-color: #{$diagram-error-color-light};
+    --line-mark-color: #{$line-mark-color};
+    --highlight-color: #{$highlight-color-light};
+    --placeholder-stripe-color: #{$placeholder-stripe-color};
+    --handwriting-font: #{$handwriting-font};
+    --handwriting-color: #{$handwriting-color-light};
+    --stamp-color: #{$stamp-color-light};
+    --checkbox-color: #{$checkbox-color};
+    --checkbox-border-color: #{$checkbox-border-color-light};
     
     color: var(--text-color);
     background-color: var(--bg-color);

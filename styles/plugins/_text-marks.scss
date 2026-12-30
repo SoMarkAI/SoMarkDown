@@ -1,0 +1,71 @@
+// Underlined, crossed out and highlighted text
+
+// Inherited by formulas, where the browser does not draw the lines itself
+@property --underlines-height {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+}
+
+.somarkdown-container {
+    // Every <u> around a text draws a line of its own below the lines of the ones inside it,
+    // so <u><u>text</u></u> has two lines. `1lh` in `line-height` is the line height of the
+    // parent, so each level adds to it. The offset of the line follows from the result,
+    // and the taller lines leave enough space for all of them.
+    u {
+        --underlines-height: calc((1lh - 1.3em) / 2 + 0.25em);
+        line-height: 1.3em;
+        text-decoration: underline solid var(--line-mark-color) max(2px, 0.1em);
+        text-decoration-skip-ink: none;
+        text-underline-offset: calc((1lh - 1.3em) / 2 + 0.25em);
+    }
+
+    u u {
+        line-height: calc(1lh + 0.5em); // Twice the distance between two lines
+    }
+
+    s, del {
+        color: color-mix(in srgb, currentColor 55%, transparent);
+        text-decoration: line-through solid var(--line-mark-color) max(2px, 0.12em);
+    }
+
+    mark {
+        padding: 0 0.1em;
+        border-radius: 0.2em;
+        color: inherit;
+        background: linear-gradient(transparent 40%, var(--highlight-color) 40% 92%, transparent 92%);
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+    }
+
+    // Formulas are drawn from many boxes, so they get one line for all of them
+    :is(u, s, del) .katex-html {
+        display: inline-block;
+        position: relative;
+        max-width: 100%;
+        line-height: 0.92; // Puts the lines of formulas without fractions at the height of the others
+    }
+
+    u .katex-html::after,
+    :is(s, del) .katex-html::before {
+        content: "";
+        position: absolute;
+        right: 0;
+        left: 0;
+        font-size: calc(1em / 1.21); // The size of the text around the formula
+        pointer-events: none;
+    }
+
+    u .katex-html::after {
+        top: calc(100% - 0.2em);
+        height: var(--underlines-height, 0.25em);
+        background: repeating-linear-gradient(to top, var(--line-mark-color) 0 max(2px, 0.1em), transparent max(2px, 0.1em) 0.25em);
+    }
+
+    :is(s, del) .katex-html::before {
+        top: calc(50% - 0.04em);
+        z-index: 1;
+        height: max(2px, 0.12em);
+        background: var(--line-mark-color);
+    }
+}
