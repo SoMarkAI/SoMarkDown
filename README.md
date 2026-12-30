@@ -104,7 +104,7 @@ You can pass a configuration object to the constructor:
 ```javascript
 const config = {
   linkify: true,     // Automatically convert URL-like text to links
-  typographer: true, // Enable language-neutral replacements + quotes beautification
+  typographer: true, // Enable language-neutral replacements + quotes beautification (off by default)
   
   // Core functionality configuration
   // Whether to display the description of an image and the text recognized in it below the image:

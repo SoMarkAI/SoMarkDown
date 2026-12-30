@@ -15,9 +15,10 @@ export default {
     // Autoconvert URL-like text to links
     linkify: true,
 
-    // Enable some language-neutral replacement + quotes beautification
+    // Enable some language-neutral replacement + quotes beautification, such as (c) → © and ... → …
+    // Off by default, because it changes what was written: option (C) of a question would become ©
     // For the full list of replacements, see https://github.com/markdown-it/markdown-it/blob/master/lib/rules_core/replacements.mjs
-    typographer: true,
+    typographer: false,
 
     // Whether to display the analysis results of images in a frame:
     // ![understanding](url "text recognized in the image") or

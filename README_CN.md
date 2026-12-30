@@ -104,7 +104,7 @@ console.log(html);
 ```javascript
 const config = {
   linkify: true,     // 自动将类似 URL 的文本转换为链接
-  typographer: true, // 启用一些语言中立的替换 + 引号美化
+  typographer: true, // 启用一些语言中立的替换 + 引号美化（默认关闭）
   
   // 核心功能配置
   // 是否在图片下方显示图片描述和图内识别出的文字：

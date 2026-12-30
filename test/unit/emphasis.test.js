@@ -20,3 +20,15 @@ describe('Emphasis next to Chinese punctuation', () => {
         expect(render('user_name_x')).toBe('<p>user_name_x</p>');
     });
 });
+
+describe('Typographic replacements', () => {
+    const text = '选项(C) ...... "a" 5\'-AUG--GCC-3\' +-1 (((....)))';
+
+    test('are off by default, so that the text stays as it was written', () => {
+        expect(render(text)).toBe(`<p>${text.replaceAll('"', '&quot;')}</p>`);
+    });
+
+    test('can be turned on', () => {
+        expect(new SoMarkDown({ typographer: true }).render('(c) ...').trim()).toBe('<p>© …</p>');
+    });
+});
