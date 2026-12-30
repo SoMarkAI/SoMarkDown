@@ -10,6 +10,7 @@ import htmlTablePlugin from './html-table/index.js';
 import fillBlankPlugin from './fill-blank/index.js';
 import listNumbersPlugin from './list-numbers/index.js';
 import annotationPlugin from './annotation/index.js';
+import checkboxPlugin from './checkbox/index.js';
 
 export {
     smilesPlugin,
@@ -25,5 +26,6 @@ export {
     htmlTablePlugin,
     fillBlankPlugin,
     listNumbersPlugin,
-    annotationPlugin
+    annotationPlugin,
+    checkboxPlugin
 };

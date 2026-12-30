@@ -16,7 +16,8 @@ import {
     htmlTablePlugin,
     fillBlankPlugin,
     listNumbersPlugin,
-    annotationPlugin
+    annotationPlugin,
+    checkboxPlugin
 } from '../plugins/index.js';
 import initDom from '../utils/dom.js';
 import { isObject } from '../utils/helpers.js';
@@ -93,10 +94,13 @@ class SoMarkDown {
         // 11. Handwriting, unclear text, stamps and footnotes
         this.md.use(annotationPlugin);
 
-        // 12. Line Numbers
+        // 12. Checkboxes
+        this.md.use(checkboxPlugin);
+
+        // 13. Line Numbers
         this.md.use(lineNumbersPlugin);
 
-        // 13. HTML Table (Custom Block Parsing)
+        // 14. HTML Table (Custom Block Parsing)
         this.md.use(htmlTablePlugin);
 
         // Smiles handled inside the KaTeX plugin
