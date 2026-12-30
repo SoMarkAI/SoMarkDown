@@ -138,3 +138,57 @@ describe('HTML table math', () => {
         }
     );
 });
+
+describe('HTML table content', () => {
+    const render = markdown => new SoMarkDown().render(markdown);
+    const cell = content => parseHTML(`<div>${render(`<table><tr><td>${content}</td></tr></table>`)}</div>`)
+        .document.querySelector('td');
+
+    test.each([
+        ['\\>', '>'],
+        ['\\< 5', '< 5'],
+        ['\\&lt; 5', '< 5'],
+        ['A \\& B', 'A & B'],
+        ['\\\\&gt;', '\\>'],
+        ['&lt;5 &amp; &gt;3', '<5 & >3'],
+        ['\\&amp;lt;', '&lt;']
+    ])('shows the escaped text %s as %s', (content, text) => {
+        expect(cell(content).textContent.trim()).toBe(text);
+    });
+
+    test.each([
+        ['inline code', '`a > b && c < d`', 'a > b && c < d'],
+        ['inline code with entities', '`a &lt; b &amp;&amp; c`', 'a < b && c'],
+        ['fenced code', '\n```js\nif (a > b && c) {}\n```\n', 'if (a > b && c) {}'],
+        ['code in a table in a cell', '<table><tr><td>`&amp;lt;`</td></tr></table>', '&lt;']
+    ])('shows the characters of %s', (_description, content, text) => {
+        expect(cell(content).querySelector('code').textContent.trim()).toBe(text);
+    });
+
+    test('keeps the text after a table on the same line', () => {
+        const html = render('<table><tr><td>1</td></tr></table>**后面**的字\n\n第二段');
+
+        expect(html).toContain('</table>\n<p><strong>后面</strong>的字</p>\n<p>第二段</p>');
+    });
+
+    test('shows all tables written on the same line', () => {
+        const html = render('<table><tr><td>1</td></tr></table><table><tr><td>2</td></tr></table>');
+
+        expect(html.match(/<table>/g)).toHaveLength(2);
+        expect(html).toContain('<p>2</p>');
+    });
+
+    test('reads tables inside cells to their own closing tag', () => {
+        const html = render('<table>\n<tr><td>\n<table><tr><td>in</td></tr></table>\n</td><td>out</td></tr>\n</table>\n\nend');
+
+        expect(html.match(/<table>/g)).toHaveLength(2);
+        expect(html).toContain('<p>out</p>');
+        expect(html).toMatch(/<\/table>\n<p>end<\/p>\n$/);
+    });
+
+    test('ends at the first closing tag when a cell only mentions a table', () => {
+        const html = render('<table><tr><td>`<table>`</td></tr></table>\n\nend');
+
+        expect(html).toMatch(/<\/table>\n<p>end<\/p>\n$/);
+    });
+});

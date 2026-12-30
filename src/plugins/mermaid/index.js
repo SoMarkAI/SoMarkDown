@@ -1,6 +1,8 @@
 // Draws Mermaid diagrams, written as <mermaid>...</mermaid> or as a code block with the language
 // `mermaid`. Mermaid is not part of this package, it has to be passed in as `mermaid.instance`.
 
+import { pushBlocks } from '../../utils/markdown.js';
+
 const OPEN_TAG = /^<mermaid(?:\s(?:[^>"']|"[^"]*"|'[^']*')*)?>/i;
 const CLOSE_TAG = /<\/mermaid\s*>/i;
 
@@ -105,15 +107,7 @@ const mermaidPlugin = (md, drawer) => {
         token.content = `${lines.join('\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd()}\n`;
         token.map = [startLine, nextLine];
 
-        if (textAfter) {
-            const map = [nextLine - 1, nextLine];
-            state.push('paragraph_open', 'p', 1).map = map;
-            const inline = state.push('inline', '', 0);
-            inline.content = textAfter;
-            inline.map = map;
-            inline.children = [];
-            state.push('paragraph_close', 'p', -1);
-        }
+        if (textAfter) pushBlocks(state, textAfter, nextLine - 1);
 
         state.line = nextLine;
         return true;

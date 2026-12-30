@@ -1,4 +1,57 @@
 import protectTableMath from './protect-math.js';
+import { pushBlocks } from '../../utils/markdown.js';
+
+const TABLE_TAG = /<(\/?)table(?=[\s/>])[^>]*>/gi;
+
+// Browsers write these characters as entities when they return the HTML of a cell
+const ENTITIES = { '&lt;': '<', '&gt;': '>', '&amp;': '&', '&nbsp;': '\u00a0' };
+const decodeEntities = text => text.replace(/&(?:lt|gt|amp|nbsp);/g, entity => ENTITIES[entity]);
+
+// A backslash belongs to the character after it, not to the entity: `\>` was written, not `\&gt;`
+const restoreEscapes = text => text.replace(/(\\+)(&(?:lt|gt|amp);)/g, (match, backslashes, entity) => (
+    backslashes.length % 2 === 1 ? backslashes + ENTITIES[entity] : match
+));
+
+// Entities have no meaning in Markdown code, where they would be shown as they are
+const CODE_TOKENS = ['code_inline', 'code_block', 'fence'];
+const decodeCode = (tokens) => {
+    tokens.forEach((token) => {
+        // Tables inside a cell have decoded their own code already
+        if (CODE_TOKENS.includes(token.type) && !token.meta?.decoded) {
+            token.content = decodeEntities(token.content);
+            token.meta = { ...token.meta, decoded: true };
+        }
+        if (token.children) decodeCode(token.children);
+    });
+};
+
+// Finds the closing tag of the table that starts on this line. Tables can contain other tables.
+const readTable = (state, startLine, endLine) => {
+    const lines = [];
+    let depth = 0;
+    let firstEnd = null;
+
+    for (let line = startLine; line < endLine; line++) {
+        const text = state.src.slice(state.bMarks[line] + state.tShift[line], state.eMarks[line]);
+
+        for (const match of text.matchAll(TABLE_TAG)) {
+            depth += match[1] ? -1 : 1;
+            if (!match[1] || (depth > 0 && firstEnd)) continue;
+
+            const position = match.index + match[0].length;
+            const end = {
+                content: [...lines, text.slice(0, position)].join('\n'),
+                nextLine: line + 1,
+                textAfter: text.slice(position)
+            };
+            if (depth <= 0) return end;
+            // Used when the tags do not match, for example because a cell only mentions a <table>
+            firstEnd = end;
+        }
+        lines.push(text);
+    }
+    return firstEnd;
+};
 
 const createHtmlTablePlugin = (parseTable) => (md) => {
     md.block.ruler.before('html_block', 'html_table', (state, startLine, endLine, silent) => {
@@ -10,26 +63,12 @@ const createHtmlTablePlugin = (parseTable) => (md) => {
             return false;
         }
 
-        let nextLine = startLine;
-        let foundEnd = false;
-        let content = '';
-
-        for (; nextLine < endLine; nextLine++) {
-            const lineStart = state.bMarks[nextLine] + state.tShift[nextLine];
-            const lineEnd = state.eMarks[nextLine];
-            const line = state.src.slice(lineStart, lineEnd);
-            content += line + '\n';
-
-            if (/<\/table>/i.test(line)) {
-                foundEnd = true;
-                nextLine++;
-                break;
-            }
-        }
-
-        if (!foundEnd) {
+        const source = readTable(state, startLine, endLine);
+        if (!source) {
             return false;
         }
+
+        const { content, nextLine, textAfter } = source;
 
         if (silent) {
             return true;
@@ -66,8 +105,12 @@ const createHtmlTablePlugin = (parseTable) => (md) => {
                         cellTokenOpen.attrs.push([attr.name, attr.value]);
                     });
 
-                    const cellContent = protectedMath.restore(cell.innerHTML);
+                    const cellContent = protectedMath.restore(restoreEscapes(cell.innerHTML));
+                    const { inTableCell } = state.env;
+                    state.env.inTableCell = true;
                     const cellTokens = state.md.parse(cellContent, state.env);
+                    state.env.inTableCell = inTableCell;
+                    decodeCode(cellTokens);
 
                     cellTokens.forEach(t => {
                         if (t.type === 'inline') {
@@ -106,6 +149,9 @@ const createHtmlTablePlugin = (parseTable) => (md) => {
         });
 
         state.push('table_close', 'table', -1);
+        if (textAfter.trim()) {
+            pushBlocks(state, textAfter, nextLine - 1);
+        }
         state.line = nextLine;
         return true;
     });
