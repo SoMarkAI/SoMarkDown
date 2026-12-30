@@ -12,7 +12,8 @@ import {
     mermaidPlugin,
     createDiagramDrawer,
     lineNumbersPlugin,
-    htmlTablePlugin
+    htmlTablePlugin,
+    fillBlankPlugin
 } from '../plugins/index.js';
 import initDom from '../utils/dom.js';
 import { isObject } from '../utils/helpers.js';
@@ -77,10 +78,13 @@ class SoMarkDown {
         this.md.use(markdownItSub);
         this.md.use(markdownItMark);
 
-        // 8. Line Numbers
+        // 8. Blanks to fill in
+        this.md.use(fillBlankPlugin);
+
+        // 9. Line Numbers
         this.md.use(lineNumbersPlugin);
 
-        // 9. HTML Table (Custom Block Parsing)
+        // 10. HTML Table (Custom Block Parsing)
         this.md.use(htmlTablePlugin);
 
         // Smiles handled inside the KaTeX plugin
