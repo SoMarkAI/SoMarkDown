@@ -8,6 +8,7 @@ import mermaidPlugin, { createDiagramDrawer } from './mermaid/index.js';
 import lineNumbersPlugin from './line-numbers/index.js';
 import htmlTablePlugin from './html-table/index.js';
 import fillBlankPlugin from './fill-blank/index.js';
+import listNumbersPlugin from './list-numbers/index.js';
 
 export {
     smilesPlugin,
@@ -21,5 +22,6 @@ export {
     createDiagramDrawer,
     lineNumbersPlugin,
     htmlTablePlugin,
-    fillBlankPlugin
+    fillBlankPlugin,
+    listNumbersPlugin
 };

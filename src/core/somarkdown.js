@@ -13,7 +13,8 @@ import {
     createDiagramDrawer,
     lineNumbersPlugin,
     htmlTablePlugin,
-    fillBlankPlugin
+    fillBlankPlugin,
+    listNumbersPlugin
 } from '../plugins/index.js';
 import initDom from '../utils/dom.js';
 import { isObject } from '../utils/helpers.js';
@@ -81,10 +82,13 @@ class SoMarkDown {
         // 8. Blanks to fill in
         this.md.use(fillBlankPlugin);
 
-        // 9. Line Numbers
+        // 9. Numbers of ordered lists
+        this.md.use(listNumbersPlugin);
+
+        // 10. Line Numbers
         this.md.use(lineNumbersPlugin);
 
-        // 10. HTML Table (Custom Block Parsing)
+        // 11. HTML Table (Custom Block Parsing)
         this.md.use(htmlTablePlugin);
 
         // Smiles handled inside the KaTeX plugin
