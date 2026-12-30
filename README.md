@@ -19,7 +19,7 @@ SoMarkDown is a Markdown superset built upon [markdown-it](https://github.com/ma
 SoMarkDown was established with the dual objective of delivering a powerful and flexible Markdown rendering solution for professional users while providing LLMs with a concise, unambiguous, and easily parsable Markdown standard. SoMarkDown also serves as the target protocol for parsing results in the [SoMark](https://somark.ai/) document intelligence parsing product.
 
 **🧬 Key Features:**
-- **Markdown Superset**: Compliant with CommonMark specification, fully compatible with standard Markdown.
+- **Markdown Superset**: Based on the CommonMark specification and compatible with standard Markdown, with a few rules adjusted for Chinese text and for content recognized from documents.
 - **Paragraph Mapping**: Automatic injection of line number attributes, enabling essential functionalities like synchronized scrolling and mapping navigation similar to VSCode's Markdown implementation.
 - **High-Speed Rendering**: Optimized based on markdown-it, delivering fast rendering performance with support for large document processing.
 - **Multiple Themes**: Built-in support for various themes (light, dark, academic style).

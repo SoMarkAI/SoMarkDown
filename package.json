@@ -37,6 +37,7 @@
     "katex": "^0.16.9",
     "linkedom": "^0.16.11",
     "markdown-it": "^14.0.0",
+    "markdown-it-cjk-friendly": "^3.0.0",
     "markdown-it-mark": "^4.0.0",
     "markdown-it-sub": "^2.0.0",
     "markdown-it-sup": "^2.0.0",

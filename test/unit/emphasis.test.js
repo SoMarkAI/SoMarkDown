@@ -1,0 +1,22 @@
+import SoMarkDown from '../../src/index.js';
+
+const render = (markdown) => new SoMarkDown().render(markdown).trim();
+
+describe('Emphasis next to Chinese punctuation', () => {
+    test.each([
+        ['这是**重点：**后面的文字', '这是<strong>重点：</strong>后面的文字'],
+        ['见**“甲”**一节，**注意：**请', '见<strong>“甲”</strong>一节，<strong>注意：</strong>请'],
+        ['答案**<u>甲</u>**乙', '答案<strong><u>甲</u></strong>乙'],
+        ['这是*（重点）*后面', '这是<em>（重点）</em>后面'],
+        ['这是==重点：==后面', '这是<mark>重点：</mark>后面'],
+        ['这是~~重点：~~后面', '这是<s>重点：</s>后面']
+    ])('%s', (markdown, html) => {
+        expect(render(markdown)).toBe(`<p>${html}</p>`);
+    });
+
+    test('other text follows CommonMark', () => {
+        expect(render('a**"b"**c')).toBe('<p>a**&quot;b&quot;**c</p>');
+        expect(render('2 * 3 * 4')).toBe('<p>2 * 3 * 4</p>');
+        expect(render('user_name_x')).toBe('<p>user_name_x</p>');
+    });
+});

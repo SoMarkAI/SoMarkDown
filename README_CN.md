@@ -19,7 +19,7 @@ SoMarkDown 是 Markdown 的超集，基于[markdown-it](https://github.com/markd
 SoMarkDown 的创立目标是为了给专业用户提供一个强大而灵活的 Markdown 渲染解决方案的同时，为 LLM 提供一个简洁、无歧义、易解析的 Markdown 标准。SoMarkDown 也是 [SoMark](https://somark.ai/) 文档智能解析产品的解析结果目标协议。
 
 **🧬 特性：**
-- **Markdown 超集**: 遵从 CommonMark 规范，完全兼容标准 Markdown。
+- **Markdown 超集**: 基于 CommonMark 规范，兼容标准 Markdown，少数规则针对中文和文档识别内容做了调整。
 - **段落映射**: 自动注入行号属性，实现类似 VSCode 中 Markdown 的同步滚动和映射跳转必须。
 - **高速渲染**: 基于 markdown-it 优化，渲染速度快，支持大文档渲染。
 - **多主题**: 内置多种主题支持（亮色、暗色、学术风格）。

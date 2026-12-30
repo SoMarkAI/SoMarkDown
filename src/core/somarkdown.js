@@ -2,6 +2,7 @@ import MarkdownIt from 'markdown-it';
 import markdownItSup from 'markdown-it-sup';
 import markdownItSub from 'markdown-it-sub';
 import markdownItMark from 'markdown-it-mark';
+import markdownItCjkFriendly from 'markdown-it-cjk-friendly';
 import defaultConfig from './config.js';
 import { 
     katexPlugin, 
@@ -79,16 +80,19 @@ class SoMarkDown {
         this.md.use(markdownItSub);
         this.md.use(markdownItMark);
 
-        // 8. Blanks to fill in
+        // 8. Bold text next to Chinese, Japanese and Korean punctuation: **重点：**后面的文字
+        this.md.use(markdownItCjkFriendly);
+
+        // 9. Blanks to fill in
         this.md.use(fillBlankPlugin);
 
-        // 9. Numbers of ordered lists
+        // 10. Numbers of ordered lists
         this.md.use(listNumbersPlugin);
 
-        // 10. Line Numbers
+        // 11. Line Numbers
         this.md.use(lineNumbersPlugin);
 
-        // 11. HTML Table (Custom Block Parsing)
+        // 12. HTML Table (Custom Block Parsing)
         this.md.use(htmlTablePlugin);
 
         // Smiles handled inside the KaTeX plugin
