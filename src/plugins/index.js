@@ -3,6 +3,7 @@ import katexPlugin from './katex/index.js';
 import tocPlugin from './toc/index.js';
 import codeHighlightPlugin from './code-highlight/index.js';
 import captionPlugin from './caption/index.js';
+import imgBracketsPlugin from './img-brackets/index.js';
 import imgFramePlugin from './img-frame/index.js';
 import mermaidPlugin, { createDiagramDrawer } from './mermaid/index.js';
 import lineNumbersPlugin from './line-numbers/index.js';
@@ -21,6 +22,7 @@ export {
     tocPlugin,
     codeHighlightPlugin,
     captionPlugin,
+    imgBracketsPlugin,
     imgFramePlugin,
     mermaidPlugin,
     createDiagramDrawer,

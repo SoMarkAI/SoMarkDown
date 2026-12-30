@@ -9,6 +9,7 @@ import {
     tocPlugin, 
     codeHighlightPlugin,
     captionPlugin,
+    imgBracketsPlugin,
     imgFramePlugin,
     mermaidPlugin,
     createDiagramDrawer,
@@ -74,6 +75,7 @@ class SoMarkDown {
         this.md.use(captionPlugin);
 
         // 6. Image Frame (Image Understanding and OCR)
+        this.md.use(imgBracketsPlugin);
         this.md.use(imgFramePlugin, {
             enable: this.config.imgDescEnabled,
             labels: this.config.imgDescLabels
