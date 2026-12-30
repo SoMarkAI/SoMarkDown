@@ -10,8 +10,33 @@
             font-size: 1em;
         }
 
+        // Letters, digits and simple signs of formulas. Large symbols, such as roots and
+        // integrals, and special alphabets keep the KaTeX fonts.
+        .katex {
+            font-family: var(--handwriting-math-font), KaTeX_Main, "Times New Roman", serif;
+            font-size: 1.1em;
+            font-synthesis: weight; // Handwriting is not slanted a second time in italics
+
+            .textrm, .mathrm, .mainrm, .mathit, .mathbf {
+                font-family: var(--handwriting-math-font), KaTeX_Main;
+            }
+
+            .mathnormal, .boldsymbol {
+                font-family: var(--handwriting-math-font), KaTeX_Math;
+            }
+
+            // Accents and the slash of \notin are placed according to the size of the KaTeX characters
+            .accent-body, .llap {
+                font-family: KaTeX_Main;
+            }
+        }
+
         &.katex-block, &.equation-body {
             font-size: inherit;
+
+            .katex {
+                font-size: 1.21em; // The same as other formulas
+            }
         }
     }
 

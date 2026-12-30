@@ -53,8 +53,12 @@ $highlight-color-light: rgba(255, 208, 0, 0.5);
 $highlight-color-dark: rgba(255, 190, 0, 0.42);
 $placeholder-stripe-color: rgba(239, 135, 27, 0.14);
 
-// Fonts of the operating system are used when the page does not load the first one
-$handwriting-font: "Ma Shan Zheng", "HanziPen SC", "Kaiti SC", KaiTi, STKaiti, cursive;
+// The page loads these fonts: Kalam for Latin letters and digits, the other one for Chinese and Japanese
+$handwriting-web-fonts: Kalam, "SoMarkDown Handwriting";
+// Fonts of the operating system are used for text when the page does not load them
+$handwriting-font: $handwriting-web-fonts, "HanziPen SC", "Kaiti SC", KaiTi, STKaiti, cursive;
+// Formulas use the KaTeX fonts instead, because they contain all the symbols
+$handwriting-math-font: $handwriting-web-fonts;
 $handwriting-color-light: #1f4fbf;
 $handwriting-color-dark: #8ab4ff;
 
