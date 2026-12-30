@@ -3,6 +3,8 @@
 import localKatex from 'katex';
 import 'katex/dist/contrib/mhchem.mjs';
 import Smiles, { createSmilesMacro, insertSmilesDrawings } from '../smiles/index.js';
+import { parseEquationNumber } from './equation-number.js';
+import { pushBlocks } from '../../utils/markdown.js';
 
 /**
  * Test if potential opening or closing delimiter
@@ -152,10 +154,12 @@ function blockMath(state, start, end, silent) {
 
     pos += 2;
     let firstLine = state.src.slice(pos, max);
+    let textAfter = '';
 
     const endIndexes = [...firstLine.matchAll(/\$\$/g)];
-    if (endIndexes.length === 1 && endIndexes[0].index === firstLine.length - 2) {
-        firstLine = firstLine.trim().slice(0, -2);
+    if (endIndexes.length === 1 && endIndexes[0].index > 0) {
+        textAfter = firstLine.slice(endIndexes[0].index + 2);
+        firstLine = firstLine.slice(0, endIndexes[0].index);
         found = true;
     } else if (endIndexes.length > 1) {
         return false;
@@ -186,9 +190,10 @@ function blockMath(state, start, end, silent) {
             lastLine = state.src.slice(pos, lastPos);
             found = true;
         }
-        else if (state.src.slice(pos, max).trim().includes('$$')) {
-            lastPos = state.src.slice(0, max).trim().indexOf('$$');
+        else if (state.src.slice(pos, max).includes('$$')) {
+            lastPos = state.src.indexOf('$$', pos);
             lastLine = state.src.slice(pos, lastPos);
+            textAfter = state.src.slice(lastPos + 2, max);
             found = true;
         }
     }
@@ -202,6 +207,13 @@ function blockMath(state, start, end, silent) {
         + (lastLine && lastLine.trim() ? lastLine : '');
     token.map = [start, state.line];
     token.markup = '$$';
+
+    const equationNumber = parseEquationNumber(textAfter);
+    if (equationNumber) {
+        token.meta = { equationNumber };
+    } else if (textAfter.trim()) {
+        pushBlocks(state, textAfter, state.line - 1);
+    }
     return true;
 }
 
@@ -519,23 +531,34 @@ export default function (md, options) {
         return katexInline(sanitized);
     };
 
+    const renderEquationNumber = ({ number, hasLeader }) => (
+        `<span class="equation-number">${hasLeader ? '<span class="equation-leader">......</span>' : ''}` +
+        `<span>${md.renderInline(number)}</span></span>`
+    );
+
     const katexBlockRenderer = (token) => {
         const latex = token.content;
-        try {
-            const finalRendered = renderLatex(latex, true);
+        const equationNumber = token.meta?.equationNumber;
 
-            // Inject attributes
-            token.attrJoin('class', 'katex-block');
-            return `<p${md.renderer.renderAttrs(token)}>${finalRendered}</p>`;
+        // Inject attributes
+        token.attrJoin('class', 'katex-block');
+        let finalRendered;
+        try {
+            finalRendered = renderLatex(latex, true);
         } catch (error) {
             if (options?.throwOnError) {
                 console.log(error);
             }
-            token.attrJoin('class', 'katex-block');
             token.attrJoin('class', 'katex-error');
             token.attrSet('title', escapeHtml(latex));
-            return `<p${md.renderer.renderAttrs(token)}>${escapeHtml(error + '')}</p>`;
+            finalRendered = escapeHtml(error + '');
         }
+
+        if (equationNumber) {
+            token.attrJoin('class', 'numbered-equation');
+            finalRendered = `<span class="equation-body">${finalRendered}</span>${renderEquationNumber(equationNumber)}`;
+        }
+        return `<p${md.renderer.renderAttrs(token)}>${finalRendered}</p>`;
     }
 
     const blockRenderer = (tokens, idx) => {

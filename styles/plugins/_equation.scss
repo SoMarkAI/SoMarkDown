@@ -1,0 +1,35 @@
+.somarkdown-container .numbered-equation {
+    display: grid;
+    // The formula stays in the center of the page, whatever the width of its number
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+    align-items: center;
+    overflow: visible;
+
+    > .equation-body {
+        grid-column: 2;
+        min-width: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    > .equation-number {
+        grid-column: 3;
+        display: flex;
+        align-items: baseline;
+        justify-content: flex-end;
+        padding-left: 1em;
+        white-space: nowrap;
+    }
+
+    // The dots are drawn, so that they always fill the space up to the number.
+    // The text stays there for copying.
+    .equation-leader {
+        flex: 1;
+        width: 0;
+        min-width: 2em;
+        margin-right: 0.5em;
+        overflow: hidden;
+        color: transparent;
+        background: radial-gradient(circle, var(--text-color) 0.06em, transparent 0.09em) right 72% / 0.4em 0.4em repeat-x;
+    }
+}
