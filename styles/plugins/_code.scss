@@ -39,7 +39,8 @@ $code-languages: (
     "markdown": "md",
     "diff": "diff",
     "makefile": "make",
-    "mermaid": "mermaid"
+    "mermaid": "mermaid",
+    "chemmd": "chemmd"
 );
 
 .somarkdown-container {
@@ -87,6 +88,11 @@ $code-languages: (
         border-radius: 0;
         font-size: 100%;
         line-height: inherit;
+    }
+
+    // Indentation and line breaks have a meaning there
+    code.chemmd {
+        white-space: pre-wrap;
     }
 
     /* Language Tag Base Style */
