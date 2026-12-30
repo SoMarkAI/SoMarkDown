@@ -20,22 +20,7 @@ SoMarkDown 的创立目标是为了给专业用户提供一个强大而灵活的
 
 ## 最新动态
 
-### 🎉 2026-12-31：SoMarkDown 2.0.0 正式发布
-
-真实的页面不只有整齐的文字，还有手写、涂改、勾选和印章。SoMarkDown 2.0 把这些内容都写成纯文本，并按照页面上的样子显示扫描文档、试卷和表单。
-
-![一份带有手写、修改、勾选和印章的实验报告，左边是源码](docs/assets/v2-overview.png)
-
-- **✍️ 手写内容**: 用 `<hw>` 标出手写的文字和公式，用 `<unclear></unclear>` 标出无法辨认的内容。
-- **☑️ 表单和试卷**: 复选框 `[ ]` 和 `[x]` 可以写在文字中的任何位置，`_____` 表示填空，题号按原文显示。
-- **🔖 印章和脚注**: `<stamp>` 和 `<footnote>`，也可以写在表格里。
-- **🔢 公式编号**: `$$E = mc^2$$(1)`，还可以加上引导线。
-- **〰️ 多层下划线**: 每嵌套一层 `<u>` 就多一条线，层数不限。
-- **🖼️ 图片占位**: 没有地址的 `<img>` 表示这里有一张图片。
-
-![新语法的写法和显示效果](docs/assets/v2-syntax.png)
-
-全部改动和从 1.x 升级时的注意事项见[发布说明](https://github.com/SoMarkAI/SoMarkDown/releases/tag/v2.0.0)。[SoMarkDownViewer](https://github.com/SoMarkAI/SoMarkDownViewer) 和 [gradio_somarkdown 1.0.0](https://github.com/SoMarkAI/gradio_somarkdown/releases/tag/v1.0.0) 也已支持新语法。
+**🎉 2026-12-31：[SoMarkDown 2.0.0](https://github.com/SoMarkAI/SoMarkDown/releases/tag/v2.0.0) 正式发布。** 新版本支持手写内容、修改痕迹、复选框、填空、印章、脚注和公式编号，可以按照页面上的样子显示扫描文档、试卷和表单。示例和从 1.x 升级时的注意事项见[发布说明](https://github.com/SoMarkAI/SoMarkDown/releases/tag/v2.0.0)。
 
 **🧬 特性：**
 - **Markdown 超集**: 基于 CommonMark 规范，兼容标准 Markdown，少数规则针对中文和文档识别内容做了调整。
