@@ -254,6 +254,12 @@ _This is italic text_
 
 <u>One line</u>, <u><u>two lines</u></u>, <u><u><u>three lines</u></u></u>, and a second line <u>for a <u>part</u> of the text</u>
 
+<u shape="wavy">Wavy</u>, <u shape="dashed">dashed</u> and <u shape="dotted">dotted</u> lines, also below formulas: <u shape="wavy">the speed is $v = \frac{s}{t}$</u>
+
+A <u shape="emphasis">dot</u>, <u shape="emphasis-circle">circle</u> or <u shape="emphasis-triangle">triangle</u> below every character, and a <u shape="circle">circle</u> or <u shape="box">box</u> around a text
+
+Several of them together: <u shape="wavy">a wavy line <u>and a normal one</u></u>, <u>a line with <u shape="emphasis">dots</u></u>, <u shape="box">a box with <u>a line</u></u>
+
 ==Highlighted text==
 
 Superscript x^2^ or x<sup>2</sup>, subscript H~2~O or H<sub>2</sub>O

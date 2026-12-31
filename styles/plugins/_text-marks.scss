@@ -1,4 +1,93 @@
-// Underlined, crossed out and highlighted text
+// Underlined, marked, crossed out and highlighted text
+//
+// <u> draws a line under a text. With the attribute `shape`, it draws something else:
+//   wavy, dashed, dotted                            another kind of line
+//   emphasis, emphasis-circle, emphasis-triangle    a mark below every character
+//   circle, box                                     a frame around the whole text
+// Any other value gives the normal line.
+
+$emphasis: 'u[shape|="emphasis" i]';
+$frame: 'u:is([shape="circle" i], [shape="box" i])';
+$line: 'u:not([shape|="emphasis" i], [shape="circle" i], [shape="box" i])';
+
+// Frames that contain more than a line of text have to grow with their content
+$tall-frame: '#{$frame}:has(u, .vlist-t2, .smiles-node)';
+
+// One piece of each kind of line for formulas, 0.75em wide and 0.25em high
+@function line-image($content) {
+    @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 4' preserveAspectRatio='none'%3E#{$content}%3C/svg%3E");
+}
+
+// The browser does not draw lines below formulas and tall frames, so this draws all of them.
+// The first three can be of any kind, the others are normal lines.
+@mixin draw-lines {
+    $nothing: linear-gradient(#0000, #0000); // With `none`, Firefox hides the other lines as well
+    $mask:
+        var(--line-1, #{$nothing}) 0 var(--line-gap) / 0.75em 0.25em round no-repeat,
+        var(--line-2, #{$nothing}) 0 calc(var(--line-gap) + 0.25em) / 0.75em 0.25em round no-repeat,
+        var(--line-3, #{$nothing}) 0 calc(var(--line-gap) + 0.5em) / 0.75em 0.25em round no-repeat,
+        repeating-linear-gradient(transparent 0 calc(0.25em - max(2px, 0.1em)), #000 0 0.25em)
+            0 calc(var(--line-gap) + 0.75em) / 100% max(0px, 100% - var(--line-gap) - 0.75em) no-repeat;
+
+    content: "";
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: var(--underlines-height, 0px);
+    background: var(--line-mark-color);
+    -webkit-mask: $mask;
+    mask: $mask;
+    pointer-events: none;
+}
+
+// Every <u> around a text draws a line of its own, the outermost one is next to the text,
+// so <u><u>text</u></u> has two lines. `1lh` in `line-height` is the line height of the
+// parent, so each level adds to it. The offset of the line follows from the result,
+// and the taller lines leave enough space for all of them.
+@mixin line-levels {
+    #{$line} {
+        --line-gap: 0em; // Moves all lines down, below the other marks
+        --line-1: var(--line);
+        line-height: calc(1.3em + 2 * var(--line-gap));
+    }
+
+    #{$line}:where(:has(#{$frame})) {
+        --line-gap: 0.3em;
+    }
+
+    #{$line}:where(:has(#{$emphasis})) {
+        --line-gap: 0.55em;
+    }
+
+    #{$emphasis} {
+        --line-gap: 0.55em;
+        line-height: calc(0.8em + 2 * var(--line-gap)); // A line inside adds the rest
+    }
+
+    #{$frame} {
+        line-height: 1.6em;
+    }
+
+    u #{$line} {
+        --line-gap: inherit;
+        line-height: calc(1lh + 0.5em); // Twice the distance between two lines
+    }
+
+    u #{$emphasis} {
+        --line-gap: inherit;
+        line-height: inherit;
+    }
+
+    #{$line} #{$line} {
+        --line-1: inherit;
+        --line-2: var(--line);
+    }
+
+    #{$line} #{$line} #{$line} {
+        --line-2: inherit;
+        --line-3: var(--line);
+    }
+}
 
 // Inherited by formulas, where the browser does not draw the lines itself
 @property --underlines-height {
@@ -8,20 +97,101 @@
 }
 
 .somarkdown-container {
-    // Every <u> around a text draws a line of its own below the lines of the ones inside it,
-    // so <u><u>text</u></u> has two lines. `1lh` in `line-height` is the line height of the
-    // parent, so each level adds to it. The offset of the line follows from the result,
-    // and the taller lines leave enough space for all of them.
-    u {
+    @include line-levels;
+
+    // The lines start again inside a frame
+    #{$frame} {
+        @include line-levels;
+    }
+
+    #{$line} {
+        --line: linear-gradient(to top, #000 max(2px, 0.1em), transparent 0);
         --underlines-height: calc((1lh - 1.3em) / 2 + 0.25em);
-        line-height: 1.3em;
         text-decoration: underline solid var(--line-mark-color) max(2px, 0.1em);
         text-decoration-skip-ink: none;
         text-underline-offset: calc((1lh - 1.3em) / 2 + 0.25em);
     }
 
-    u u {
-        line-height: calc(1lh + 0.5em); // Twice the distance between two lines
+    u[shape="wavy" i] {
+        --line: #{line-image("%3Cpath d='M0 2.5Q1.5 .5 3 2.5T6 2.5T9 2.5T12 2.5' fill='none' stroke='%23000'/%3E")};
+        text-decoration-style: wavy;
+        text-decoration-thickness: max(1px, 0.06em);
+    }
+
+    u[shape="dashed" i] {
+        --line: #{line-image("%3Cpath d='M0 3H4M6 3H10' stroke='%23000' stroke-width='2'/%3E")};
+        text-decoration-style: dashed;
+    }
+
+    u[shape="dotted" i] {
+        --line: #{line-image("%3Cpath d='M1 3h0M5 3h0M9 3h0' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E")};
+        text-decoration-style: dotted;
+    }
+
+    #{$emphasis} {
+        text-decoration: none;
+        text-emphasis: filled dot var(--line-mark-color);
+        text-emphasis-position: under right;
+
+        .katex {
+            text-emphasis: none;
+        }
+    }
+
+    // Chrome adds an empty line below a line with such marks and a formula with fractions or
+    // superscripts, unless the parts of the formula are kept apart. They look the same as before.
+    &:has(#{$emphasis}) .vlist > span {
+        contain: layout;
+    }
+
+    u[shape="emphasis-circle" i] {
+        text-emphasis-style: open circle;
+    }
+
+    u[shape="emphasis-triangle" i] {
+        text-emphasis-style: open triangle;
+    }
+
+    #{$frame} {
+        margin: 0 0.1em;
+        padding: 0 0.2em;
+        border: max(1.5px, 0.08em) solid var(--line-mark-color);
+        border-radius: 0.15em;
+        text-decoration: none;
+    }
+
+    u[shape="circle" i] {
+        border-radius: 1em;
+    }
+
+    // The lines around a frame are not drawn inside it
+    :where(#{$frame}) > * {
+        --underlines-height: 0px;
+    }
+
+    // Room for the lines and marks of the text inside
+    #{$frame}:has(#{$line}) {
+        padding-bottom: 0.2em;
+    }
+
+    #{$emphasis} #{$frame} {
+        padding-bottom: 0.45em;
+    }
+
+    #{$tall-frame} {
+        display: inline-block;
+        position: relative;
+        box-sizing: border-box;
+        max-width: 100%;
+    }
+
+    u #{$tall-frame} {
+        margin-bottom: max(0px, var(--underlines-height) - 0.2em);
+
+        &::after {
+            @include draw-lines;
+            top: calc(100% - 0.2em);
+        }
     }
 
     s, del {
@@ -46,23 +216,19 @@
         line-height: 0.92; // Puts the lines of formulas without fractions at the height of the others
     }
 
-    u .katex-html::after,
+    u .katex-html::after {
+        @include draw-lines;
+        top: calc(100% - 0.2em);
+        font-size: calc(1em / 1.21); // The size of the text around the formula
+    }
+
     :is(s, del) .katex-html::before {
         content: "";
         position: absolute;
         right: 0;
         left: 0;
-        font-size: calc(1em / 1.21); // The size of the text around the formula
+        font-size: calc(1em / 1.21);
         pointer-events: none;
-    }
-
-    u .katex-html::after {
-        top: calc(100% - 0.2em);
-        height: var(--underlines-height, 0.25em);
-        background: repeating-linear-gradient(to top, var(--line-mark-color) 0 max(2px, 0.1em), transparent max(2px, 0.1em) 0.25em);
-    }
-
-    :is(s, del) .katex-html::before {
         top: calc(50% - 0.04em);
         z-index: 1;
         height: max(2px, 0.12em);

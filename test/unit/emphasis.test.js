@@ -21,6 +21,24 @@ describe('Emphasis next to Chinese punctuation', () => {
     });
 });
 
+// The marks are drawn by the style sheet, see styles/plugins/_text-marks.scss
+describe('Marks drawn with <u>', () => {
+    test.each([
+        'wavy', 'dashed', 'dotted', 'emphasis', 'emphasis-circle', 'emphasis-triangle', 'circle', 'box'
+    ])('%s', (shape) => {
+        const html = `<u shape="${shape}">重点</u>`;
+
+        expect(render(`这是${html}。`)).toBe(`<p>这是${html}。</p>`);
+        expect(render(`<table><tr><td>${html}</td></tr></table>`)).toContain(`<p>${html}</p>`);
+    });
+
+    test('can be combined and contain other syntax', () => {
+        expect(render('<u shape="wavy">甲<u>**乙**</u></u>')).toBe('<p><u shape="wavy">甲<u><strong>乙</strong></u></u></p>');
+        expect(render('<u shape="box"><hw>答案</hw></u>')).toBe('<p><u shape="box"><span class="handwriting">答案</span></u></p>');
+        expect(render('<u shape="wavy">值 $x$</u>')).toMatch(/^<p><u shape="wavy">值 <span class="katex">.*<\/u><\/p>$/s);
+    });
+});
+
 describe('Superscript and subscript', () => {
     test('can be written with marks or tags', () => {
         const html = '<p>x<sup>2</sup> H<sub>2</sub>O</p>';
