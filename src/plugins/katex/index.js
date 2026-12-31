@@ -4,6 +4,7 @@ import localKatex from 'katex';
 import 'katex/dist/contrib/mhchem.mjs';
 import Smiles, { createSmilesMacro, insertSmilesDrawings } from '../smiles/index.js';
 import { parseEquationNumber } from './equation-number.js';
+import blankMacro from '../fill-blank/formula.js';
 import { pushBlocks } from '../../utils/markdown.js';
 
 /**
@@ -468,6 +469,7 @@ export default function (md, options) {
     const smilesDrawings = []; // Molecules in the formula being rendered
     const macros = {
         "\\smiles": createSmilesMacro(smiles, smilesDrawings),
+        "\\blank": blankMacro,
         ...(userMacros || {})
     };
 

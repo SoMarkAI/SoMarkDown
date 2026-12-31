@@ -36,6 +36,72 @@ export const copyDataAttributes = (token, attributes) => {
     }
 };
 
+// Finds the closing tag on the same level, tags in code or formulas do not count
+const findClosingTag = (state, start, tagName) => {
+    const closeTag = new RegExp(`</${tagName}\\s*>`, 'iy');
+    const { pos } = state;
+    let end = null;
+
+    state.pos = start;
+    while (!end && state.pos < state.posMax) {
+        closeTag.lastIndex = state.pos;
+        const match = closeTag.exec(state.src);
+        if (match && closeTag.lastIndex <= state.posMax) {
+            end = { start: match.index, end: closeTag.lastIndex };
+        } else {
+            state.md.inline.skipToken(state);
+        }
+    }
+    state.pos = pos;
+    return end;
+};
+
+/**
+ * Reads the element that starts at the current position of a paragraph.
+ * @param {object} state Inline parser state
+ * @param {RegExp} openTag Sticky, made from `openTagPattern`
+ * @returns {object|null} Its positions in the text, or null when there is no such element
+ */
+export const readInlineElement = (state, openTag) => {
+    if (state.src[state.pos] !== '<') return null;
+
+    openTag.lastIndex = state.pos;
+    const match = openTag.exec(state.src);
+    if (!match) return null;
+
+    const tagName = match[1].toLowerCase();
+    const contentStart = state.pos + match[0].length;
+    const closeTag = findClosingTag(state, contentStart, tagName);
+    if (!closeTag) return null;
+
+    return { tagName, attributes: match[2], contentStart, contentEnd: closeTag.start, end: closeTag.end };
+};
+
+/**
+ * Adds an element from `readInlineElement` as a <span>. Its content is Markdown.
+ * @param {object} state Inline parser state
+ * @param {object} element
+ * @param {string} className Also the start of the names of the tokens
+ * @returns {object[]} The tokens that were added
+ */
+export const pushInlineElement = (state, { attributes, contentStart, contentEnd }, className) => {
+    const { pos, posMax } = state;
+
+    const open = state.push(`${className}_open`, 'span', 1);
+    open.attrSet('class', className);
+    copyDataAttributes(open, attributes);
+    const start = state.tokens.length - 1;
+
+    state.pos = contentStart;
+    state.posMax = contentEnd;
+    state.md.inline.tokenize(state);
+    state.pos = pos;
+    state.posMax = posMax;
+
+    state.push(`${className}_close`, 'span', -1);
+    return state.tokens.slice(start);
+};
+
 /**
  * Creates a function that reads an element at the start of a line, up to its closing tag.
  * Empty lines do not end it.

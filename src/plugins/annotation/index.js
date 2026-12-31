@@ -5,69 +5,35 @@
 //   <footnote>...</footnote>  footnote at the bottom of a page
 
 import { parseEquationNumber } from '../katex/equation-number.js';
-import { copyDataAttributes, createElementReader, openTagPattern, pushBlocks } from '../../utils/markdown.js';
+import {
+    copyDataAttributes,
+    createElementReader,
+    openTagPattern,
+    pushBlocks,
+    pushInlineElement,
+    readInlineElement
+} from '../../utils/markdown.js';
 
 const CLASS_NAMES = { hw: 'handwriting', unclear: 'unclear', stamp: 'stamp', footnote: 'footnote' };
 const OPEN_TAG = new RegExp(openTagPattern(Object.keys(CLASS_NAMES).join('|')), 'iy');
 
 const BLOCK_RULE_OPTIONS = { alt: ['paragraph', 'reference', 'blockquote', 'list'] };
 
-// Finds the closing tag on the same level, tags in code or formulas do not count
-const findClosingTag = (state, start, tagName) => {
-    const closeTag = new RegExp(`</${tagName}\\s*>`, 'iy');
-    const { pos } = state;
-    let end = null;
-
-    state.pos = start;
-    while (!end && state.pos < state.posMax) {
-        closeTag.lastIndex = state.pos;
-        const match = closeTag.exec(state.src);
-        if (match && closeTag.lastIndex <= state.posMax) {
-            end = { start: match.index, end: closeTag.lastIndex };
-        } else {
-            state.md.inline.skipToken(state);
-        }
-    }
-    state.pos = pos;
-    return end;
-};
-
 const annotationPlugin = (md) => {
     // Inside a paragraph, the content of all tags is Markdown
     md.inline.ruler.before('autolink', 'annotation', (state, silent) => {
-        if (state.src[state.pos] !== '<') return false;
-
-        OPEN_TAG.lastIndex = state.pos;
-        const openTag = OPEN_TAG.exec(state.src);
-        if (!openTag) return false;
-
-        const tagName = openTag[1].toLowerCase();
-        const contentStart = state.pos + openTag[0].length;
-        const closeTag = findClosingTag(state, contentStart, tagName);
-        if (!closeTag) return false;
+        const element = readInlineElement(state, OPEN_TAG);
+        if (!element) return false;
 
         if (!silent) {
-            const { posMax } = state;
-            const className = CLASS_NAMES[tagName];
-
-            const open = state.push(`${className}_open`, 'span', 1);
-            open.attrSet('class', className);
-            copyDataAttributes(open, openTag[2]);
-            const firstChild = state.tokens.length;
-
-            state.pos = contentStart;
-            state.posMax = closeTag.start;
-            state.md.inline.tokenize(state);
-            state.posMax = posMax;
-
-            state.push(`${className}_close`, 'span', -1);
-            if (tagName === 'stamp') {
-                state.tokens.slice(firstChild).forEach((token) => {
+            const tokens = pushInlineElement(state, element, CLASS_NAMES[element.tagName]);
+            if (element.tagName === 'stamp') {
+                tokens.forEach((token) => {
                     if (token.type === 'softbreak') token.type = 'hardbreak';
                 });
             }
         }
-        state.pos = closeTag.end;
+        state.pos = element.end;
         return true;
     });
 

@@ -228,7 +228,15 @@ ___
 
 ## Blanks to fill in
 
-Five underscores are a blank: the capital of France is _____, and the largest city of Japan is _____.
+A place to fill in stands in a tag, with or without an answer: the capital of France is <blank></blank>, and the capital of Japan is <blank><hw>Tokyo</hw></blank>.
+
+Brackets are written around it, and then there is no line: Which one is a mammal? (<blank><hw>B</hw></blank>) [<blank></blank>](2 points)
+
+It can have other shapes: 3 <blank shape="circle"><hw><</hw></blank> 5, 3 <blank shape="box"></blank> 5 = 8, <blank shape="grid"><hw>春天</hw></blank>. In a formula it is a command: $\frac{\blank{6}}{10} = \frac{(\blank{})}{5}$
+
+<table><tr><td>Name</td><td><blank><hw>Li Ming</hw></blank></td><td>Date</td><td><blank></blank></td></tr></table>
+
+Five underscores are a blank as well: the largest city of Japan is _____.
 
 <table><tr><td>Name</td><td>\_____</td><td>Date</td><td>\_____</td></tr></table>
 

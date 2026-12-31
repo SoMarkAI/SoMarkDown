@@ -41,6 +41,9 @@
     --stamp-color: #{$stamp-color-light};
     --checkbox-color: #{$checkbox-color};
     --checkbox-border-color: #{$checkbox-border-color-light};
+    --blank-line-color: #{$blank-line-color-light};
+    --blank-guide-color: #{$blank-guide-color-light};
+    --blank-bg-color: #{$blank-bg-color-light};
     
     color: var(--text-color);
     background-color: var(--bg-color);

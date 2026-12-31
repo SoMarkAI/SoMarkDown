@@ -1,13 +1,16 @@
-// Blanks to fill in are written as 5 underscores: `Name: _____`.
+// Blanks to fill in are written as <blank></blank>, see tag.js, or as 5 underscores: `Name: _____`.
 // In Markdown, underscores would make the text between two blanks bold,
 // and turn a blank on its own line into a horizontal rule.
 
+import blankTagPlugin from './tag.js';
 import { wrapRule } from '../../utils/markdown.js';
 
 const MIN_LENGTH = 5;
 const BLANK_LINE = new RegExp(`^_{${MIN_LENGTH},}\\s*$`);
 
 const fillBlankPlugin = (md) => {
+    md.use(blankTagPlugin);
+
     md.inline.ruler.before('emphasis', 'fill_blank', (state, silent) => {
         const { src, pos, posMax } = state;
         if (src[pos] !== '_') return false;

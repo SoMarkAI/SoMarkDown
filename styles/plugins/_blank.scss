@@ -1,0 +1,114 @@
+// Places to fill in
+
+// Dashed lines through the middle of a cell
+@mixin cell {
+    display: inline-block;
+    box-sizing: border-box;
+    margin: 0.15em 0;
+    width: 1.7em;
+    height: 1.7em;
+    border: 1px solid var(--blank-line-color);
+    background:
+        repeating-linear-gradient(to right, var(--blank-guide-color) 0 3px, transparent 3px 6px) center / 100% 1px no-repeat,
+        repeating-linear-gradient(to bottom, var(--blank-guide-color) 0 3px, transparent 3px 6px) center / 1px 100% no-repeat,
+        var(--blank-bg-color);
+    line-height: calc(1.7em - 2px);
+    text-align: center;
+    text-indent: 0;
+    vertical-align: middle;
+}
+
+.somarkdown-container {
+    .blank {
+        margin: 0 0.15em;
+        padding: 0.05em 0.5em;
+        background: var(--blank-bg-color);
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+
+        // Part of the line of text, so an empty blank is as high as one with an answer
+        &:empty::before {
+            content: "";
+            display: inline-block;
+            width: 3.5em;
+        }
+    }
+
+    .blank-line {
+        border-bottom: 1.5px solid var(--blank-line-color);
+
+        // The line would run through the lower half of fractions and molecules
+        &:has(.vlist-t2, .smiles-node) {
+            display: inline-block;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+    }
+
+    .blank-none {
+        border-radius: 0.2em;
+
+        &:empty::before {
+            width: 1.5em;
+        }
+    }
+
+    .blank-box, .blank-circle {
+        display: inline-block;
+        box-sizing: border-box;
+        min-width: 1.5em;
+        max-width: 100%;
+        margin: 0.1em 0.15em;
+        padding: 0 0.25em;
+        border: 1.5px solid var(--blank-line-color);
+        border-radius: 0.15em;
+        line-height: calc(1.5em - 3px);
+        text-align: center;
+
+        &:empty::before {
+            content: "\200b"; // Puts the shape at the height of the text
+            width: auto;
+        }
+    }
+
+    .blank-circle {
+        padding: 0 0.15em;
+        border-radius: 0.75em;
+    }
+
+    .blank-grid {
+        padding: 0;
+        background: none;
+
+        &:empty::before {
+            @include cell;
+        }
+    }
+
+    .blank-cell {
+        @include cell;
+
+        // Two cells share the line between them
+        + .blank-cell {
+            margin-left: -1px;
+        }
+    }
+
+    .formula-blank {
+        .underline-line, .fbox {
+            border-color: var(--blank-line-color);
+        }
+
+        .fbox {
+            background: var(--blank-bg-color);
+        }
+    }
+
+    .formula-blank-line, .formula-blank-none {
+        background: var(--blank-bg-color);
+    }
+
+    .formula-blank-circle .fbox {
+        border-radius: 0.7em;
+    }
+}
